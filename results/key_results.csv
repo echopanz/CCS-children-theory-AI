@@ -1,0 +1,22 @@
+part,quantity,value
+data,children / judgments,"244 / 1,464"
+main program,log evidence (SE),-978.22 (0.013)
+main program,share: both,"0.522 [0.419, 0.620]"
+main program,share: agency only,"0.035 [0.005, 0.091]"
+main program,share: experience only,"0.243 [0.149, 0.334]"
+main program,share: neither,"0.200 [0.122, 0.286]"
+main program,b0 / dS,"-0.250 [-0.408, -0.089] / 0.248 [-0.032, 0.536]"
+main program,P(dS > 0),0.958
+programs,ln BF vs MIX1D,10.0
+programs,ln BF vs S_experience,185.1
+programs,ln BF vs S_neither,249.4
+programs,ln BF vs S_both,36.7
+programs,ln BF vs S_agency,348.5
+age,ln BF MB / MT / MBT vs M0,2.5 / -0.1 / 2.3
+cross-validation,held-out advantage vs MIX1D,14.0 (SE 6.2)
+cross-validation,held-out advantage vs S_experience,189.4 (SE 24.2)
+cross-validation,held-out advantage vs S_neither,251.9 (SE 25.2)
+cross-validation,held-out advantage vs S_both,40.9 (SE 10.0)
+cross-validation,held-out advantage vs S_agency,353.4 (SE 29.7)
+sampler check,largest MH - IS difference of a share,0.002
+sampler check,largest split R-hat,1.011

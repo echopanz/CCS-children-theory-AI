@@ -1,0 +1,5 @@
+program,parameters,log evidence,ln BF vs M0,WAIC minus M0,ESS
+M0 (no age difference),5,-978.2,0.0,0.0,3965.0
+MB (baseline differs),6,-975.7,2.5,-5.9,3455.0
+MT (shares differ),8,-978.33,-0.13,0.2,2505.0
+MBT (both differ),9,-975.92,2.29,-6.6,2034.0

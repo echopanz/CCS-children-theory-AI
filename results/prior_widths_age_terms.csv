@@ -1,0 +1,5 @@
+s,baseline: median |difference| (points),P(|difference| > 20),P(|difference| > 40),shares: median largest change (points),P(largest change > 30),P(largest change > 50),P(most common theory differs)
+0.25,3.0,0.0,0.0,4.7,0.0,0.0,0.09
+0.5,6.0,0.04,0.0,9.5,0.021,0.0,0.18
+1.0,12.6,0.287,0.035,18.5,0.226,0.035,0.331
+2.0,24.0,0.57,0.244,37.1,0.621,0.309,0.573

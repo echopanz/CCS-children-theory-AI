@@ -1,0 +1,10 @@
+quantity,posterior mean,2.5%,97.5%
+"no marker (""both"")",0.522,0.419,0.62
+agency is a marker (experience only + neither),0.443,0.344,0.538
+experience is a marker (agency only + neither),0.235,0.156,0.324
+both are markers (neither),0.2,0.122,0.286
+exactly one marker (agency only + experience only),0.278,0.176,0.389
+agency marker minus experience marker,0.208,0.104,0.304
+P(agency marker > experience marker),1.0,,
+P(agency marker > 1/3),0.986,,
+P(agency marker > 0.4),0.825,,

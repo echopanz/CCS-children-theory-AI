@@ -1,0 +1,11 @@
+statistic,observed,simulated mean,2.5%,97.5%,two-sided posterior predictive p
+"% Human, plain",43.24,40.85,34.84,46.52,0.405
+"% Human, Mental",64.34,65.39,58.6,71.72,0.77
+"% Human, Emotion",52.46,54.19,48.16,60.45,0.62
+phrase effect (points),15.16,18.94,11.58,26.64,0.305
+human voice minus AI voice (points),4.68,4.29,-3.18,10.94,0.915
+% children with no Human answer,4.1,1.59,0.0,3.69,0.015
+% children with six Human answers,8.2,2.59,0.82,4.92,0.0
+SD of the number of Human answers,1.47,1.28,1.16,1.39,0.0
+older minus younger: phrase effect (points),14.41,-0.31,-11.68,11.91,0.02
+"older minus younger: % Human, plain",-16.63,0.24,-9.28,7.75,0.0

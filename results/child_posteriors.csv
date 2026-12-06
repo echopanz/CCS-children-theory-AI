@@ -1,0 +1,9 @@
+statement,children,of
+children whose most probable theory has probability >= 0.5,236,244
+children whose most probable theory has probability >= 0.7,145,244
+children whose most probable theory has probability >= 0.8,98,244
+children whose most probable theory has probability >= 0.9,41,244
+most probable theory = both,124,244
+most probable theory = agency only,0,244
+most probable theory = experience only,69,244
+most probable theory = neither,51,244

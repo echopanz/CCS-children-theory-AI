@@ -1,0 +1,7 @@
+voice,opening,observed %,predicted mean %,2.5%,97.5%,observed inside the 95% range
+AI voice,plain,42.0,38.2,31.2,45.8,True
+AI voice,Mental,64.0,63.6,55.8,71.6,True
+AI voice,Emotion,47.2,52.1,44.0,60.0,True
+human voice,plain,44.5,43.2,34.9,51.3,True
+human voice,Mental,64.7,67.0,58.8,75.0,True
+human voice,Emotion,58.0,56.5,48.1,64.7,True

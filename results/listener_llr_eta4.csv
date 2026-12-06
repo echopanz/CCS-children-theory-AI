@@ -1,0 +1,5 @@
+theory,LLR plain,LLR Mental,LLR Emotion,rel. plain,rel. Mental,rel. Emotion
+AI has both,0.0,0.0,0.0,0.0,0.0,0.0
+AI has agency only,-0.23,-0.23,3.77,0.0,-0.0,4.0
+AI has experience only,-0.23,3.77,-0.23,0.0,4.0,-0.0
+AI has neither,-0.54,3.46,3.46,0.0,4.0,4.0

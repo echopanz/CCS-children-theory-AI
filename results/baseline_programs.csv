@@ -1,0 +1,9 @@
+program,free parameters,log evidence,ln BF (MIX4 minus program)
+chance: all rates .5 (no parameter),0,-1014.77,36.55
+one rate,1,-1014.91,36.69
+one rate per voice,2,-1016.03,37.81
+one rate per opening,3,-998.0,19.78
+one rate per voice and opening,6,-1001.59,23.37
+S_both,2,-1014.91,36.69
+MIX1D,3,-988.23,10.01
+MIX4,5,-978.22,0.0

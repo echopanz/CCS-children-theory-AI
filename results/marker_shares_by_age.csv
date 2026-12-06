@@ -1,0 +1,13 @@
+age group,quantity,posterior mean,2.5%,97.5%
+younger,no marker (both),0.584,0.434,0.732
+younger,agency is a marker,0.36,0.222,0.511
+younger,experience is a marker,0.253,0.124,0.392
+younger,both are markers (neither),0.197,0.076,0.338
+older,no marker (both),0.442,0.314,0.574
+older,agency is a marker,0.503,0.379,0.624
+older,experience is a marker,0.225,0.126,0.336
+older,both are markers (neither),0.17,0.078,0.28
+difference,agency marker: older minus younger,0.142,-0.05,0.328
+difference,no marker: older minus younger,-0.141,-0.333,0.059
+difference,experience only: older minus younger,0.17,-0.029,0.349
+difference,P(agency marker older > younger),0.931,,

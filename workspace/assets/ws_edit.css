@@ -1,0 +1,35 @@
+/* ws_edit.css: styles of the editable workspace */
+body { background: #fff; }
+#wsbar { position: sticky; top: 0; z-index: 50; background: #f3f6f8; border-bottom: 1px solid #cfd8dc; padding: 6px 12px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#wsbar button { font-size: 13px; padding: 2px 9px; cursor: pointer; }
+#wsbar .sp { flex: 1 1 auto; }
+#autosaveTxt { color: #555; }
+.ed { outline: none; }
+.ed:hover { background: #fffdf0; }
+.ed:focus { background: #fffbe0; box-shadow: 0 0 0 2px #f0d98c; border-radius: 3px; }
+.part { margin: 46px 0 6px 0; padding: 6px 14px; background: #216b84; color: #fff; border-radius: 3px; }
+.part h2 { margin: 6px 0; font-size: 22px; }
+.step { border-left: 4px solid #216b84; padding: 4px 14px; margin: 26px 0 8px 0; background: #eff7fa; }
+.step h3 { margin: 6px 0; }
+.note { background: #fff8e5; border: 1px solid #e0c870; padding: 8px 12px; margin: 10px 0; }
+.ref { background: #eef6ee; border: 1px solid #a8c9a8; padding: 8px 12px; margin: 10px 0; font-size: 14px; }
+.ref table { border-collapse: collapse; margin: 4px 0; }
+.ref td, .ref th { border: 1px solid #b9d3b9; padding: 2px 8px; text-align: right; }
+.ref th:first-child, .ref td:first-child { text-align: left; }
+.eq { font-family: "STIX Two Text", "Cambria Math", Georgia, serif; font-size: 16px; text-align: center; margin: 8px 0; padding: 4px; background: #fafafa; border: 1px dashed #ccc; }
+.mynotes { background: #f7f7ff; border: 1px dashed #99a; padding: 6px 12px; margin: 8px 0 16px 0; color: #223; font-size: 14px; min-height: 28px; }
+table.dt { border-collapse: collapse; margin: 6px 0; font-size: 14px; }
+table.dt td, table.dt th { border: 1px solid #bbb; padding: 3px 9px; vertical-align: top; }
+table.dt th { background: #eef2f4; }
+.prose p, .prose li { max-width: 62em; line-height: 1.5; }
+.mode-tag { display: inline-block; font-size: 12px; background: #216b84; color: #fff; border-radius: 3px; padding: 1px 7px; margin-left: 8px; vertical-align: middle; }
+
+.partrun { margin-left: 1em; font-size: 12px; padding: 2px 8px; vertical-align: middle; }
+
+/* whole-step units: every step is one <section class="stepunit"> (heading, text, code box, notes) that can be deleted */
+section.stepunit { display: block; margin: 0; padding: 0; }
+.step { position: relative; }
+
+/* extra explanation of the detailed page (cognitive-science background and what it means in this study) */
+div.more { border-left: 3px solid #9fc5d3; padding: 2px 0 2px 12px; margin: 10px 0 14px 0; background: rgba(33,107,132,0.04); }
+div.more p { margin: 6px 0; }

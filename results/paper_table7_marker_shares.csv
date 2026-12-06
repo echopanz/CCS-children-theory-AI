@@ -1,0 +1,16 @@
+group,quantity,posterior mean,2.5%,97.5%
+all children,"no marker (""both"")",0.522,0.419,0.62
+all children,agency is a marker (experience only + neither),0.443,0.344,0.538
+all children,experience is a marker (agency only + neither),0.235,0.156,0.324
+all children,both are markers (neither),0.2,0.122,0.286
+all children,exactly one marker (agency only + experience only),0.278,0.176,0.389
+all children,agency marker minus experience marker,0.208,0.104,0.304
+younger,no marker (both),0.584,0.434,0.732
+younger,agency is a marker,0.36,0.222,0.511
+younger,experience is a marker,0.253,0.124,0.392
+younger,both are markers (neither),0.197,0.076,0.338
+older,no marker (both),0.442,0.314,0.574
+older,agency is a marker,0.503,0.379,0.624
+older,experience is a marker,0.225,0.126,0.336
+older,both are markers (neither),0.17,0.078,0.28
+difference,agency marker: older minus younger,0.142,-0.05,0.328

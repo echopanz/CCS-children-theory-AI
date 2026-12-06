@@ -1,0 +1,7 @@
+program,log evidence,prior (equal),posterior (equal prior),prior (favours simple programs),posterior (favours simple programs),prior odds needed (log10) to match MIX4
+MIX4,-978.22,0.167,1.0,0.2,1.0,0.0
+MIX1D,-988.23,0.167,0.0,0.2,0.0,4.3
+S_experience,-1163.28,0.167,0.0,0.15,0.0,80.4
+S_neither,-1227.63,0.167,0.0,0.15,0.0,108.3
+S_both,-1014.91,0.167,0.0,0.15,0.0,15.9
+S_agency,-1326.72,0.167,0.0,0.15,0.0,151.4

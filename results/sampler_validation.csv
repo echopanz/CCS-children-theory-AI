@@ -1,0 +1,12 @@
+quantity,split R-hat,ESS
+share both,1.011,359.0
+share agency only,1.003,715.0
+share experience only,1.004,486.0
+share neither,1.005,651.0
+b0,1.001,584.0
+dS,1.008,522.0
+"acceptance rate, chain 1",0.25,
+"acceptance rate, chain 2",0.26,
+"acceptance rate, chain 3",0.26,
+"acceptance rate, chain 4",0.25,
+log evidence (importance sampling),-978.2,0.018

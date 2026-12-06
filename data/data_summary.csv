@@ -1,0 +1,6 @@
+group,n,mean_age,ai_voice,human_voice,pct_human_plain,pct_human_mental,pct_human_emotion,phrase_effect_points
+all children,244,8.03,125,119,43.2,64.3,52.5,15.2
+younger (< 8),112,6.4,57,55,52.2,63.4,55.8,7.4
+older (>= 8),132,9.42,68,64,35.6,65.2,49.6,21.8
+AI voice,125,8.04,125,0,42.0,64.0,47.2,13.6
+human voice,119,8.02,0,119,44.5,64.7,58.0,16.8

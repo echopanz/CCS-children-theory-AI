@@ -1,0 +1,3 @@
+age group,n,log evidence (main),share both,share agency only,share experience only,share neither,baseline b0,ln BF vs one dimension,ln BF vs best shared theory
+YOUNGER,112,-449.71,"0.584 [0.434, 0.732]","0.056 [0.008, 0.151]","0.163 [0.043, 0.319]","0.197 [0.076, 0.338]","0.022 [-0.212, 0.246]",-2.36,5.14
+OLDER,132,-525.42,"0.442 [0.314, 0.574]","0.055 [0.008, 0.129]","0.333 [0.204, 0.468]","0.170 [0.078, 0.280]","-0.461 [-0.692, -0.242]",11.78,27.05

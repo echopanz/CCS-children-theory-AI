@@ -1,0 +1,7 @@
+program,plain %: 90% prior predictive range,phrase effect: 90% range,share of data sets within 5 points of both observed values,ln ratio (MIX4 over program),ln BF (main minus program)
+MIX4,"[18, 76]","[8, 46]",0.0247,0.0,0.0
+MIX1D,"[17, 75]","[3, 53]",0.0407,-0.5,10.0
+S_experience,"[19, 77]","[8, 34]",0.0067,1.31,185.1
+S_neither,"[15, 71]","[23, 68]",0.0,,249.4
+S_both,"[19, 80]","[-4, 4]",0.0,,36.7
+S_agency,"[19, 75]","[9, 34]",0.004,1.82,348.5

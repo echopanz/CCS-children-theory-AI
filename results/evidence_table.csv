@@ -1,0 +1,7 @@
+program,log evidence,Monte Carlo SE,ln BF = main minus this program
+MIX4,-978.22,0.013,0.0
+MIX1D,-988.23,0.009,10.01
+S_experience,-1163.28,0.006,185.06
+S_neither,-1227.63,0.006,249.41
+S_both,-1014.91,0.006,36.69
+S_agency,-1326.72,0.006,348.5

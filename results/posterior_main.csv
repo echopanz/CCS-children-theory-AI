@@ -1,0 +1,10 @@
+quantity,posterior mean,2.5%,97.5%
+AI has both,0.522,0.419,0.62
+AI has agency only,0.035,0.005,0.091
+AI has experience only,0.243,0.149,0.334
+AI has neither,0.2,0.122,0.286
+baseline b0 (log-odds),-0.25,-0.408,-0.089
+"voice effect dS (log-odds, human voice minus AI voice)",0.248,-0.032,0.536
+P(dS > 0),0.958,,
+log evidence (SE),-978.22,0.013,
+effective sample size,2947.0,,

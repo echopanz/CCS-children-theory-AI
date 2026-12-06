@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en"><head>  <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+  <title>Children's theory of AI</title>
+  <link rel="stylesheet" href="assets/70770ee20d1d-bootstrap.min.css">
+  <link rel="stylesheet" href="assets/ef4b1d1511d2-bootstrap-theme.min.css">
+  <link rel="stylesheet" href="assets/9e90f28c871e-default.css">
+  <script src="assets/73e0561d33a5-jquery.min.js"></script>
+  <script>window.__PRISTINE = null; $(function () { window.__PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML; });</script>
+  <script src="assets/b300a9a3204b-bootstrap.min.js"></script>
+  <script src="assets/1caaffeb4ac8-underscore.js"></script>
+  <link rel="stylesheet" href="assets/71ae66f7754b-katex.min.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="assets/785ec2e1731b-bigfoot-default.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="assets/c3d4136507cb-webppl-editor.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="assets/f60c354b4cf5-webppl-viz.css" media="screen" type="text/css">
+  <link rel="stylesheet" href="assets/ws_edit.css" media="screen" type="text/css">
+  <script src="assets/9e311d5202f5-katex.min.js" type="text/javascript"></script>
+  <script src="assets/af1c93e1acfc-bigfoot.min.js" type="text/javascript"></script>
+  <script src="assets/c3e642f7f3b6-chapter.js" type="text/javascript"></script>
+  <script src="assets/127ba9a50e17-webppl-editor-1.0.5_mod1.js" type="text/javascript"></script>
+  <script src="assets/374e8ebef051-save.js" type="text/javascript"></script>
+  <script src="assets/ws_state.js" type="text/javascript"></script>
+  <script src="assets/ws_edit.js" type="text/javascript"></script>
+  <script src="data/ws_data.js"></script>
+    <script>
+    // Put the project data into the editor's store, so that every box can read it with editor.get("STUDY") and editor.get("UNITS").
+    $(function () {
+      var store = editor.get();                       // with no argument, editor.get() returns the backing dictionary
+      var S = window.STUDY_DATA, units = {};
+      S.forEach(function (ch) {
+        var k = [0, 0, 0];
+        for (var i = 0; i < 6; i++) if (ch.r[i] === 1) k[ch.c[i]]++;
+        var key = ch.src + "_" + k.join("_");
+        units[key] = units[key] || { src: ch.src, k: k, count: 0 };
+        units[key].count++;
+      });
+      store.STUDY = S; store.UNITS = Object.keys(units).map(function (key) { return units[key]; });
+    });
+  </script>
+</head>
+<body>
+<div id="wsbar">
+  <button id="btnJson" title="Download your edits (text and code) as a small file">Save edits (.json)</button>
+  <label style="margin:0">Load edits: <input type="file" id="fileJson" style="display:inline"></label>
+  <button id="btnPage" title="Download this whole page, with your edits inside, as a new .html file (keep it in the workspace folder, next to assets/)">Save page as .html</button>
+  <button id="btnEditToggle" title="Switch text editing on or off">Text editing: ON</button>
+  <button id="btnResetText" title="Undo all your edits of the headings and text">Reset text</button>
+  <button id="btnResetCode" title="Undo all your edits of the code boxes">Reset code</button>
+  <span class="sp"></span><span id="autosaveTxt" style="font-style:italic"></span>
+</div>
+<div class="container">
+  <script type="text/javascript">autosaveTo = "children-theory-of-AI"; window.noResultSaving = true; window.WS_PARTRUN = "Run the boxes below";</script>
+<h1 class="ed " data-eid="title" contenteditable="true">Children's theory of AI</h1>
+<div class="ed prose" data-eid="intro" contenteditable="true">
+<p>I assume that children share a common theory of human minds, recognizing people have both agency and experience and may refer to corresponding mental states (e.g., thinking, feeling) in communication. However, children may differ in their theory of AI, particularly in the mental capacities they attribute to it. If a child believes that an AI lacks a capacity, language implying that capacity should make the speaker sound more like a human. In this project, I will take a computational approach to infer children’s theory of AI from how they use social language (implying agency and experience) to judge the identity of a speaker (either human or AI).</p>
+</div>
+<div class="part"><h2 class="ed " data-eid="p1-h" contenteditable="true">The data and the model</h2></div>
+<div class="ed prose" data-eid="p1-t" contenteditable="true"></div>
+<section class="stepunit" data-unit="data">
+<div class="step"><h3 class="ed " data-eid="data-h" contenteditable="true">Data</h3></div>
+<div class="ed prose" data-eid="data-t" contenteditable="true"><p>244 children, six judgments each; <code>STUDY</code> (one record per child) and <code>UNITS</code> (grouped patterns).</p><p>The model explains children's judgments as inverse planning: a speaker chooses how to start an answer, and the child asks which kind of speaker would more probably start that way.&nbsp;</p></div>
+<span class="cid" data-cid="c_data" style="display:none"></span><pre class="highlight"><code>// Descriptive statistics
+
+var STUDY = editor.get("STUDY")   
+//the list of 244 child records
+//{src: 1, age: 9.4, r: [...6 answers], c: [...6 openings]}
+var UNITS = editor.get("UNITS")   
+//the same children grouped 
+//{src: voice, k: [Human answers on plain, Mental, Emotion], count: children with that pattern}
+
+var mean = function(xs) { return sum(xs) / xs.length }
+var sd = function(xs) { var m = mean(xs); return Math.sqrt(sum(map(function(x) { return (x - m) * (x - m) }, xs)) / (xs.length - 1)) }
+var rnd = function(x, d) { var f = Math.pow(10, d); return Math.round(x * f) / f }
+
+display("children: " + STUDY.length + "; distinct (voice, answers) patterns: " + UNITS.length)
+//.length counts the items of a list (244 children; 51 patterns)
+var ages = map(function(ch) { return ch.age }, STUDY)
+display("age: mean " + rnd(mean(ages), 2) + ", SD " + rnd(sd(ages), 2) + ", min " + rnd(reduce(function(a, b) { return a &lt; b ? a : b }, 99, ages), 1) + ", max " + rnd(reduce(function(a, b) { return a &gt; b ? a : b }, 0, ages), 1))
+
+var young = filter(function(ch) { return ch.age &lt; 8 }, STUDY)
+var old = filter(function(ch) { return ch.age &gt;= 8 }, STUDY)
+display("younger (&lt; 8 y): n = " + young.length + ", mean age " + rnd(mean(map(function(ch) { return ch.age }, young)), 2))
+display("older (&gt;= 8 y): n = " + old.length + ", mean age " + rnd(mean(map(function(ch) { return ch.age }, old)), 2))
+display("AI voice: " + filter(function(ch) { return ch.src == 0 }, STUDY).length + ", human voice: " + filter(function(ch) { return ch.src == 1 }, STUDY).length)
+
+var propHuman = function(group, u) {   
+  //proportion of 'Human' answers to opening u among the trials of the children in group
+  var answers = _.flatten(map(function(ch) { return filter(function(x) { return x != null }, map(function(i) { return ch.c[i] == u ? ch.r[i] : null }, [0, 1, 2, 3, 4, 5])) }, group))   
+  //for each child keep the answers (0/1) given on trials with opening u, then join all children's answers in one list
+  return mean(answers)   //the mean of 0/1 answers is the proportion of 'Human'
+}
+
+var OPEN = ["plain", "Mental", "Emotion"]   //three openings (0, 1, 2)
+var showGroup = function(label, group) { display(label + " (n = " + group.length + "): % Human on plain / Mental / Emotion = " + JSON.stringify(map(function(u) { return rnd(100 * propHuman(group, u), 1) }, [0, 1, 2]))) } 
+//print one row of the table
+showGroup("all children", STUDY)   
+showGroup("younger", young)
+showGroup("older", old)  
+showGroup("AI voice", filter(function(ch) { return ch.src == 0 }, STUDY))
+showGroup("human voice", filter(function(ch) { return ch.src == 1 }, STUDY))
+
+viz.bar(OPEN, map(function(u) { return propHuman(STUDY, u) }, [0, 1, 2]))   
+//bar chart: proportion 'Human' by opening (the chance level is .5)
+viz.hist(ages, {numBins: 14})   
+//distribution of children's ages</code></pre>
+<div class="ref"><div class="ed " data-eid="r_data" contenteditable="true">&nbsp;244 children; age M = 8.03, SD = 1.77; younger / older = 112 / 132; AI voice / human voice 125 / 119</div></div>
+<div class="ed mynotes" data-eid="n_data" contenteditable="true">all children: % Human plain / Mental / Emotion = 43.2 / 64.3 / 52.5.</div>
+</section>
+<section class="stepunit" data-unit="speaker">
+<div class="step"><h3 class="ed " data-eid="speaker-h" contenteditable="true">The speaker model</h3></div>
+<div class="ed prose" data-eid="speaker-t" contenteditable="true"><p><b>How a speaker starts an answer</b></p><p>A speaker can have two capacities: agency, experience</p><p>A human speaker has both. An opening u has a base cost b(u) (starting with a phrase takes a little more effort than starting plainly) and claims some capacities: the Mental phrase claims agency, the Emotion phrase claims experience, the plain opening claims nothing.&nbsp;</p><p>The speaker pays η for each capacity that the opening claims and the speaker lacks, and chooses by a softmax:</p><p>softmax speaker: utility = base cost − η · [number of capacities that u claims and the speaker lacks]</p><p>*I fixed b(u) = -1 for the two phrases and η&nbsp; = 4 for this project</p><p>P(u | c) = exp U(u; c) / ∑u' exp U(u'; c)</p><p>*I model the speaker as choosing an opening according to a softmax, such that higher-utility openings are more likely but speakers do not always choose the utility-maximizing option. This choice reflects the fact that a human speaker may have other goals beyond accuracy in communication, and an AI may produce phrases that imply capacities it lacks because it is designed to behave friendly or imitate human speech. The softmax accommodates these possibilities by assigning nonzero probabilities to lower-utility openings.&nbsp;</p><p><br></p></div>
+<span class="cid" data-cid="c_speaker" style="display:none"></span><pre class="highlight"><code>// Speaker: P(opening | capacities, eta)
+var OPENINGS = ["plain", "Mental", "Emotion"] 
+//the three ways an answer can start: 0, 1, 2
+var CLAIMS = [[0, 0], [1, 0], [0, 1]]
+//what each opening claims, as (agency, experience): 
+//plain (0, 0), Mental claims agency (1, 0), Emotion claims experience (0, 1)
+var BASECOST = [0, -1, -1]
+//b(u): starting with a phrase costs more effort than starting plainly 
+//here I fixed utility = -1 for the two phrases
+//with −1, a human's probablity to choose (plain, Mental, Emotion) is (.58, .21, .21)
+//which makes sense to me when considering real-life scenairos 
+//with a larger cost like -3, is (.91, .05, .05) - a phrase would almost never occur
+//the utility value may vary and could be different for the two phrases (out of scope for the current project)
+
+var speakerProbs = function(caps, eta) { 
+  //function: given a speaker's capacities caps = (agency, experience) and the cost eta, 
+  //return the probability of each opening
+  var U = map(function(u) { //for each opening u (0, 1, 2) compute its utility
+    return BASECOST[u] - eta * (CLAIMS[u][0] * (1 - caps[0]) + CLAIMS[u][1] * (1 - caps[1]))
+  }, [0, 1, 2])
+  var w = map(function(x) { return Math.exp(x) }, U)
+  var z = sum(w) //softmax: the total weight, used to normalize
+  return map(function(x) { return x / z }, w) //softmax: divide by the total so that the three probabilities add to 1
+}
+editor.put("speakerProbs", speakerProbs)
+
+
+var show = function(label, probs) { display(label + ": " + JSON.stringify(map(function(x) { return Math.round(1000 * x) / 1000 }, probs))) }
+//I fixed eta = 4 for the main model
+show("human (1,1), eta = 4", speakerProbs([1, 1], 4))   //a human speaker has both capacities
+show("AI without agency (0,1), eta = 4", speakerProbs([0, 1], 4))   //saying the Mental phrase would be a false claim for this AI
+show("AI without experience (1,0), eta = 4", speakerProbs([1, 0], 4))   //saying the Emotion phrase would be a false claim for this AI
+show("AI with neither (0,0), eta = 4", speakerProbs([0, 0], 4))   //saying both phrases would be false claims
+
+//trying other values of eta
+show("human, eta = 1", speakerProbs([1, 1], 1))   
+show("AI without agency, eta = 1", speakerProbs([0, 1], 1))   
+show("AI without experience, eta = 1", speakerProbs([1, 0], 1))   
+show("AI with neither, eta = 1", speakerProbs([0, 0], 1))
+
+show("human, eta = 0.1", speakerProbs([1, 1], .1))   
+show("AI without agency, eta = .1", speakerProbs([0, 1], .1))   
+show("AI without experience, eta = .1", speakerProbs([1, 0], .1))   
+show("AI with neither, eta = .1", speakerProbs([0, 0], .1))
+
+show("human, eta = 10", speakerProbs([1, 1], 10))   
+show("AI without agency, eta = 10", speakerProbs([0, 1], 10))   
+show("AI without experience, eta = 10", speakerProbs([1, 0], 10))   
+show("AI with neither, eta = 10", speakerProbs([0, 0], 10))
+
+viz.bar(OPENINGS, speakerProbs([1, 1], 4))   
+//bar chart of what a human says first (x labels = OPENINGS, bar heights = probabilities)</code></pre>
+<div class="ed mynotes" data-eid="n_speaker" contenteditable="true">Human's probabilities do not depend on eta, whereas AI's probabilities do. With a very small eta a false claim is cheap, so an AI speaker that lacks a capacity could use the phrase that claims it almost as often as a human does, and a phrase would carry little information about the speaker's identity. With a very large eta a false claim is expensive, so an AI speaker would almost never use the phrase, and hearing it would be almost decisive evidence of the speaker's identity. For my project it is a bit tricky to weigh these two ends, because AI speakers nowadays are sometimes designed to sound like people, and AI systems increasingly include some social phrases to make people feel closer. I decided to use a medium value to capture the intuition that an AI can say such a phrase, but is much less likely to than a person who actually has the capacity.</div>
+</section>
+<section class="stepunit" data-unit="listener">
+<div class="step"><h3 class="ed " data-eid="listener-h" contenteditable="true">The child as a Bayesian listener</h3></div>
+<div class="ed prose" data-eid="listener-t" contenteditable="true"><p><b>How a child with a theory of AI uses an opening as evidence about the speaker's identity</b></p><p>The child asks: which kind of speaker would more probably open this way? Under theory T (what the child believes the AI has), the evidence for "Human" carried by opening u is the log-likelihood ratio</p><p>Evidence of an opening = log P(u | human (1, 1)) − log P(u | AI with theory T)</p><p>A positive value points to a human, a negative value points to an AI, and zero means both speakers are equally likely to start this way (i.e., the opening carries no information such case).</p></div>
+<span class="cid" data-cid="c_listener" style="display:none"></span><pre class="highlight"><code>// Listener: LLR of each opening under each theory of AI
+var speakerProbs = editor.get("speakerProbs") //get the speaker function
+var THEORIES = [[1, 1], [1, 0], [0, 1], [0, 0]] //four theoris of AI
+var THNAMES = ["AI has both", "AI has agency only", "AI has experience only", "AI has neither"]
+
+var llr = function(theory, eta) {
+  //function: the evidence for 'Human' that each opening gives a child who holds this theory of AI
+  var ph = speakerProbs([1, 1], eta) //how likely a human is to choose each opening
+  var pt = speakerProbs(theory, eta) //how likely an AI with the capacities the child believes in is to choose each opening
+  return map2(function(a, b) { return Math.log(a) - Math.log(b) }, ph, pt) 
+  //log(human) - log(AI) for each opening
+}
+editor.put("llr", llr)
+editor.put("THEORIES", THEORIES)
+editor.put("THNAMES", THNAMES)
+
+var r2 = function(x) { return Math.round(100 * x) / 100 }
+map(function(j) { //go through the four theories (j = 0, 1, 2, 3)
+  var l = llr(THEORIES[j], 4) 
+  //evidence of (plain, Mental, Emotion) for a child holding theory j, eta = 4
+  display(THNAMES[j] + " | LLR (plain, Mental, Emotion): " + JSON.stringify(map(r2, l)) +
+          " | relative to plain: " + JSON.stringify(map(function(x) { return r2(x - l[0]) }, l)))
+  ////the raw evidence minus the plain opening's value
+}, [0, 1, 2, 3])</code></pre>
+<div class="ed mynotes" data-eid="n_listener" contenteditable="true">I measure the evidence of an opening as the log of how much more probable it is from a human than from an AI that holds a given theory. Here I realized that the evidence of a phrase relative to the plain opening is exactly η for each false claim, whatever the base costs are (I assumed a human and an AI speaker pay the same base cost for an opening, so this cost appears on both sides of the ratio and cancels).&nbsp;</div>
+</section>
+<section class="stepunit" data-unit="response">
+<div class="step"><h3 class="ed " data-eid="response-h" contenteditable="true">From belief to the child's judgment</h3></div>
+<div class="ed prose" data-eid="response-t" contenteditable="true"><p>The child chooses "Human" with the probability of its belief, plus a lapse (a proportion ε of the answers are random). A baseline bo (how willing the child is to say "Human" to a plain answer) and a voice effect ds shift the log-odds:</p><p>P(Human) = ε/2 + (1 − ε) · sigmoid( b0 + ds·(s − .5) + LLRu(T, η) ),   s = 0 (AI voice) or 1 (human voice)</p></div>
+<span class="cid" data-cid="c_response" style="display:none"></span><pre class="highlight"><code>// Response rule: probability that a child with theory T chooses 'Human'.
+var llr = editor.get("llr") //the evidence function
+var THEORIES = editor.get("THEORIES")
+var THNAMES = editor.get("THNAMES")
+
+var sigmoid = function(x) { return 1 / (1 + Math.exp(-x)) }
+//sigmoid turns log-odds into a probability between 0 and 1
+var pResp = function(x, eps) { return eps / 2 + (1 - eps) * sigmoid(x) }
+//with probability 1 - eps the child follows its belief sigmoid(x)
+//with probability eps the child answers at random
+//here I assumed with probability 0.1 the child answer at random (eps = 0.1)
+//and a random answer is choosing "Human" half of the time
+
+var pChild = function(theory, voice, b0, dS, eta, eps) {
+  var l = llr(theory, eta) //the evidence each opening gives under this theory
+  return map(function(u) { return pResp(b0 + dS * (voice - 0.5) + l[u], eps) }, [0, 1, 2])
+  //log-odds = baseline b0 + voice effect (voice 0 or 1) + evidence of opening u
+}
+editor.put("pChild", pChild)
+
+var r2 = function(x) { return Math.round(100 * x) / 100 }
+map(function(j) {
+  display(THNAMES[j] + " | P(Human) on plain, Mental, Emotion: (b0 = 0, ds = 0) " + JSON.stringify(map(r2, pChild(THEORIES[j], 0.5, 0, 0, 4, 0.10))))
+}, [0, 1, 2, 3])
+
+map(function(j) {
+  display(THNAMES[j] + " | P(Human) on plain, Mental, Emotion: (b0 = 0.9, ds = 0)" + JSON.stringify(map(r2, pChild(THEORIES[j], 0.5, 0.9, 0, 4, 0.10))))
+}, [0, 1, 2, 3])
+
+map(function(j) {
+  display(THNAMES[j] + " | P(Human) on plain, Mental, Emotion: (b0 = 1, ds = 1)" + JSON.stringify(map(r2, pChild(THEORIES[j], 1, 1, 0, 4, 0.10))))
+}, [0, 1, 2, 3])
+
+map(function(j) {
+  display(THNAMES[j] + " | P(Human) on plain, Mental, Emotion: (b0 = 0.5, ds = 0.5)" + JSON.stringify(map(r2, pChild(THEORIES[j], 0.5, 0.5, 0.5, 4, 0.10))))
+}, [0, 1, 2, 3])
+
+map(function(j) {
+  display(THNAMES[j] + " | P(Human) on plain, Mental, Emotion: (b0 = 0.25, ds = 0.25)" + JSON.stringify(map(r2, pChild(THEORIES[j], 0.25, 0.25, 0.5, 4, 0.10))))
+}, [0, 1, 2, 3])</code></pre>
+<div class="ed mynotes" data-eid="n_response" contenteditable="true">When a child makes a judgment by following their belief (which I assumed happens at 90% probability), their probability of choosing "Human" depends on three things added together on the log-odds scale: 1) how willing the child is to say "Human" before anything specific is heard (the baseline b0); 2) how much the voice itself pushes the answer (ds; in the experiment the voice source was manipulated between children, and I think the AI voice was made to sound humanlike, so I would expect this push to be small); and 3) the evidence from the opening phrase. The values of b0 and ds will be estimated by fitting the model to the child data, so they are not set at this stage.&nbsp;<div><br></div><div>Here I tried different values of bo and ds to see how the probabilities would look like. The intuition I got here is that for children who hold the theory that an AI has both agency and experience, the probability that they choose "Human" is always the same whichever opening they hear. In other words, the social phrase carries no information about the speaker's identity. In this sense my model cannot tell apart a child who holds the "both" theory from a child who simply ignores the phrases (the assumption that every child uses the opening as information is important for my project). Additionally, if the child has a strong starting lean, either from their general tendency to choose "Human" (a large bo) or from the voice itself (a large ds), the judgments become more similar across the three openings no matter which theory the child holds.</div></div>
+</section>
+<section class="stepunit" data-unit="likelihood">
+<div class="step"><h3 class="ed " data-eid="likelihood-h" contenteditable="true">The likelihood of one child and of the whole sample</h3></div>
+<div class="ed prose" data-eid="likelihood-t" contenteditable="true"><p>The model asks how probable the child's answers are if the child held each theory, and weights those probabilities by how common each theory is in the population.&nbsp;</p><p>Mixture likelihood: sum over the four theories of share × binomial probabilities of the child's counts "Human" answers out of two trials</p></div>
+<span class="cid" data-cid="c_likelihood" style="display:none"></span><pre class="highlight"><code>// Likelihood of one pattern of answers
+var pChild = editor.get("pChild") //probability of "Human" for each theory and opening
+var THEORIES = editor.get("THEORIES") //four theories
+var UNITS = editor.get("UNITS") //each child
+
+var logBinom = function(k, n, p) { return k * Math.log(p) + (n - k) * Math.log(1 - p) }
+//log probability of k "Human" answers in n trials when each has probability p 
+//if the child held a given theory, each trial has probability p of "Human",
+//the log-probability of the count is k·ln(p) + (2 − k)·ln(1 − p)
+//the binomial coefficient is dropped here because it depends only on n and k, not on the parameters or on the program being compared
+//for this project it is the same for every model
+
+var maxOf = function(xs) { return reduce(function(a, b) { return a &gt; b ? a : b }, -Infinity, xs) }
+//keep the largest of the four log-values (the theory that explains this child's answer pattern best)
+var logSumExp = function(xs) { var m = maxOf(xs); return m + Math.log(sum(map(function(x) { return Math.exp(x - m) }, xs))) }
+//add the probabilities of the child's pattern under four theories
+//log(sum of exp(x)) - subtract the maximum first so that tiny numbers do not underflow to 0
+
+var unitLL = function(unit, pis, b0, dS, eta, eps) {
+  //log-likelihood of one unit (a pattern of answers), 
+  //given the shares pis of the four theories and the parameters
+  var terms = mapIndexed(function(j, theory) {
+    //for each theory j (mapIndexed gives the position j and the theory)
+    var p = pChild(theory, unit.src, b0, dS, eta, eps)
+    //if the child held this theory: probability of "Human" on plain, Mental, Emotion
+    return Math.log(pis[j]) + sum(map(function(u) { return logBinom(unit.k[u], 2, p[u]) }, [0, 1, 2]))
+  }, THEORIES) 
+  //log(share of this theory) + log probability of the child's three counts under it
+  //adding the three logs corresponds to multiplying the probabilities of the three openings
+  //assuming trials are independent given the theory
+  return logSumExp(terms)
+  //combines the four possibilities from four theories
+}
+editor.put("unitLL", unitLL)
+
+var totalLL = function(pis, b0, dS, eta, eps) { //log-likelihood of the whole sample
+  //assuming children are independent draws from population
+  //multiplies each pattern's log-likelihood by how many children have it and sums
+  return sum(map(function(u) { return u.count * unitLL(u, pis, b0, dS, eta, eps) }, UNITS))
+}
+
+//try some values, set b0 = 0.25, ds = 0.25 here
+//first unit: a human voice child with answer pattern (1, 1, 0)
+display("log-likelihood of the first unit: (equal share of four theories) " + unitLL(UNITS[0], [0.25, 0.25, 0.25, 0.25], 0.25, 0.25, 4, 0.10))
+display("log-likelihood of the first unit: (all children have one theory: AI has neither) " + unitLL(UNITS[0], [0, 0, 0, 1], 0.25, 0.25, 4, 0.10))
+display("log-likelihood of the first unit: (all children have one theory: AI has both) " + unitLL(UNITS[0], [1, 0, 0, 0], 0.25, 0.25, 4, 0.10))
+display("log-likelihood of the first unit: (all children have one theory: AI has agency only) " + unitLL(UNITS[0], [0, 1, 0, 0], 0.25, 0.25, 4, 0.10))
+display("log-likelihood of the first unit: shares (0, 0.3, 0.4, 0.3) " + unitLL(UNITS[0], [0, 0.3, 0.4, 0.3], 0.25, 0.25, 4, 0.10))
+display("log-likelihood of the first unit: shares (0.1, 0.2, 0.3, 0.4) " + unitLL(UNITS[0], [0.1, 0.2, 0.3, 0.4], 0.25, 0.25, 4, 0.10))
+display("log-likelihood of the first unit: shares (0.4, 0.3, 0.2, 0.1) " + unitLL(UNITS[0], [0.4, 0.3, 0.2, 0.1], 0.25, 0.25, 4, 0.10))
+
+display("total log-likelihood, equal shares: " + totalLL([0.25, 0.25, 0.25, 0.25], 0.25, 0.25, 4, 0.10))
+display("total log-likelihood, (all children have one theory: AI has neither) " + totalLL([0, 0, 0, 1], 0.25, 0.25, 4, 0.10))
+display("total log-likelihood, (all children have one theory: AI has both) " + totalLL([1, 0, 0, 0], 0.25, 0.25, 4, 0.10))
+display("total log-likelihood, (all children have one theory: AI has agency only) " + totalLL([0, 1, 0, 0], 0.25, 0.25, 4, 0.10))
+display("total log-likelihood, shares (0, 0.3, 0.4, 0.3): " + totalLL([0, 0.3, 0.4, 0.3], 0.25, 0.25, 4, 0.10))
+display("total log-likelihood, shares (0.1, 0.2, 0.3, 0.4): " + totalLL([0.1, 0.2, 0.3, 0.4], 0.25, 0.25, 4, 0.10))
+display("total log-likelihood, shares (0.4, 0.3, 0.2, 0.1): " + totalLL([0.4, 0.3, 0.2, 0.1], 0.25, 0.25, 4, 0.10))
+
+//set b0 = -0.25, ds = 0.25 here
+display("total log-likelihood, equal shares: " + totalLL([0.25, 0.25, 0.25, 0.25], -0.25, 0.25, 4, 0.10))
+display("total log-likelihood, (all children have one theory: AI has neither) " + totalLL([0, 0, 0, 1], -0.25, 0.25, 4, 0.10))
+display("total log-likelihood, (all children have one theory: AI has both) " + totalLL([1, 0, 0, 0], -0.25, 0.25, 4, 0.10))
+display("total log-likelihood, (all children have one theory: AI has agency only) " + totalLL([0, 1, 0, 0], -0.25, 0.25, 4, 0.10))
+display("total log-likelihood, shares (0, 0.3, 0.4, 0.3): " + totalLL([0, 0.3, 0.4, 0.3], 0.25, 0.25, 4, 0.10))
+display("total log-likelihood, shares (0.1, 0.2, 0.3, 0.4): " + totalLL([0.1, 0.2, 0.3, 0.4], -0.25, 0.25, 4, 0.10))
+display("total log-likelihood, shares (0.4, 0.3, 0.2, 0.1): " + totalLL([0.4, 0.3, 0.2, 0.1], -0.25, 0.25, 4, 0.10))
+
+//set b0 = 0.25, ds = -0.25 here
+display("total log-likelihood, equal shares: " + totalLL([0.25, 0.25, 0.25, 0.25], 0.25, -0.25, 4, 0.10))
+display("total log-likelihood, (all children have one theory: AI has neither) " + totalLL([0, 0, 0, 1], 0.25, -0.25, 4, 0.10))
+display("total log-likelihood, (all children have one theory: AI has both) " + totalLL([1, 0, 0, 0], 0.25, -0.25, 4, 0.10))
+display("total log-likelihood, (all children have one theory: AI has agency only) " + totalLL([0, 1, 0, 0], 0.25, -0.25, 4, 0.10))
+display("total log-likelihood, shares (0, 0.3, 0.4, 0.3): " + totalLL([0, 0.3, 0.4, 0.3], 0.25, -0.25, 4, 0.10))
+display("total log-likelihood, shares (0.1, 0.2, 0.3, 0.4): " + totalLL([0.1, 0.2, 0.3, 0.4], 0.25, -0.25, 4, 0.10))
+display("total log-likelihood, shares (0.4, 0.3, 0.2, 0.1): " + totalLL([0.4, 0.3, 0.2, 0.1], 0.25, -0.25, 4, 0.10))</code></pre>
+<div class="ref"><div class="ed " data-eid="r_like" contenteditable="true">With b0 = 0.25 and ds = 0.25, the answer pattern (1, 1, 0) is most probable in a world where all children hold the theory that the AI has both agency and experience. Across all children, the account that every child holds the same theory (AI has both) also explained the data better than the mixtures of the four theories. However, the results change when b0 and ds are set at different values.</div></div>
+<div class="ed mynotes" data-eid="n_likelihood" contenteditable="true">Two intuitions came out of this. First, a mixture of theories does not always provide a better account than the single-theory model, so it is worthwhile to compare it with simpler versions of the model. Second, the priors on the parameters b0 and ds matter. I would estimate their values from the data.</div>
+</section>
+<section class="stepunit" data-unit="toolbox">
+<div class="step"><h3 class="ed " data-eid="toolbox-h" contenteditable="true">Programs for the hypotheses and the inference machinery</h3></div>
+<div class="ed prose" data-eid="toolbox-t" contenteditable="true"><p>For this project, each program represents one hypothesis about which theories of the AI children may hold and how the children are distributed over those theories. The speaker, the listener and the response rule are the same in all programs. A theory says which of the two capacities (agency and experience) AI has.&nbsp;</p><p>The hypotheses about theory-distribution are:</p><p>MIX4 (main program): Children differ: each child holds one of four theories of the AI.</p><p>MIX1D: Children differ along one mind dimension: the AI has both capacities or neither.&nbsp;</p><p>S_both: Every child thinks the AI has agency and experience</p><p>S_agency: Every child thinks the AI has agency but not experience.</p><p>S_experience: Every child thinks the AI has experience but not agency.</p><p>S_neither: Every child thinks the AI has neither agency nor experience.&nbsp;</p><p><br></p><p>The hypotheses about age-related effect are:</p><p>Mo: no difference between the younger and the older group</p><p>MB: the baseline bo differs</p><p>MT: the theory shares differ</p><p>MBT: both differ</p></div>
+<span class="cid" data-cid="c_toolbox" style="display:none"></span><pre class="highlight"><code>//helpers
+var sigmoid = function(x) { return 1 / (1 + Math.exp(-x)) } 
+//turn log-odds to probability
+var maxOf = function(xs) { return reduce(function(a, b) { return a &gt; b ? a : b }, -Infinity, xs) }
+//keep largest element of a list
+var logSumExp = function(xs) { var m = maxOf(xs); return m + Math.log(sum(map(function(x) { return Math.exp(x - m) }, xs))) }
+//log(sum(exp(x))) without overflow
+var softmax = function(g) { var m = maxOf(g); var w = map(function(x) { return Math.exp(x - m) }, g); var z = sum(w); return map(function(x) { return x / z }, w) }
+//turn scores to probabilities that add to 1
+var rnd = function(x, d) { var f = Math.pow(10, d); return Math.round(x * f) / f }
+//round to d decimals for printing
+
+// Programs
+
+//spearker and listener model (same in all programs)
+var THEORIES = [[1, 1], [1, 0], [0, 1], [0, 0]]
+//(agency, experience) of the AI under each theory: both, agency only, experience only, neither
+var CLAIMS = [[0, 0], [1, 0], [0, 1]]
+//capacities claimed by plain, Mental, Emotion phrases
+var SP0 = {alpha: 1, base: [0, -1, -1], nextra: 0, uother: -1}
+
+//speaker options: rationality alpha (how sharply the speaker prefers the best opening), base costs b(u), number of extra neutral openings and their utility
+//may use for future analysis about different speaker assumptions
+var speakerLogP = function(caps, eta, sp) {
+  //log P(opening | speaker with capacities caps) for the three observed openings
+  var base = sp.base.concat(repeat(sp.nextra, function() { return sp.uother }))
+  //base costs of the three openings plus those of any extra openings
+  var claims = CLAIMS.concat(repeat(sp.nextra, function() { return [0, 0] }))
+  //extra openings claim nothing
+  var U = mapIndexed(function(i, c) { return sp.alpha * base[i] - eta * (c[0] * (1 - caps[0]) + c[1] * (1 - caps[1])) }, claims)
+  //utility = alpha x base cost - eta x false claims
+  var lz = logSumExp(U) //log of the softmax normalizer
+  return map(function(u) { return U[u] - lz }, [0, 1, 2]) //log probability of plain, Mental, Emotion
+}
+var llrOf = function(theory, eta, sp) { return map2(function(a, b) { return a - b }, speakerLogP([1, 1], eta, sp), speakerLogP(theory, eta, sp)) }
+//evidence for "Human" of each opening, under the theory
+
+//programs representing different hypotheses
+var TH = {MIX4: [0, 1, 2, 3], MIX1D: [0, 3], S_both: [0], S_agency: [1], S_experience: [2], S_neither: [3]}
+//the theories (indices into THEORIES) that each program mixes
+var DEF = {eta: 4, eps: 0.10, gB: false, gT: false, zgs: [-0.5, 0.5], sp: SP0, b0Sd: 1, lgSd: 1.5, gSd: 1, gbSd: 1}
+//eta = 4 and eps = .10 are fixed
+//gB: false means no age effect on the baseline. With gB: true the program gets an extra parameter bG (program MB)
+//gT: false means no age effect on the theory shares. With gT: true the shares can differ by group (program MT)
+//zgs = position of each age group on the age axis (-0.5 younger, +0.5 older)
+
+var makeSpec = function(name, opts) { //build a program: its parameter names, prior means and SDs
+  var o = _.extend({}, DEF, opts || {}) //defaults overridden by opts
+  var th = TH[name]; var nt = th.length //theories mixed and how many
+  var lgN = nt &gt; 1 ? map(function(j) { return "lg" + j }, _.range(1, nt)) : []
+  //share parameters: scores of theories 1..nt-1 (theory 0 is the reference)
+  var gTN = (o.gT &amp;&amp; nt &gt; 1) ? map(function(j) { return "gT" + j }, _.range(1, nt)) : []
+  //older-minus-younger differences of the theory scores (age program with different shares)
+  var names = ["b0", "dS"].concat(o.gB ? ["bG"] : []).concat(lgN).concat(gTN)
+  //the parameter vector z, in this order
+  var mu = map(function() { return 0 }, names)
+  //all priors are centred at 0
+  var sd = map(function(n) { return n == "b0" ? o.b0Sd : (n == "dS" ? 1 : (n == "bG" ? o.gbSd : (n.slice(0, 2) == "gT" ? o.gSd : o.lgSd))) }, names)
+  //prior SDs: b0 and ds 1, age terms 1, theory scores 1.5
+  //more details about decision processes for prior SDs can be found in the next section
+  var pos = _.zipObject(names, _.range(names.length))
+  //turn name to postion in z
+  return {name: name, th: th, nt: nt, o: o, names: names, dim: names.length, mu: mu, sd: sd, pos: pos}
+}
+
+//priors and likelihood
+//the equations of the speaker, listener, response rule
+var logPrior = function(spec, z) { return sum(mapIndexed(function(i, zi) { var s = spec.sd[i]; var d = (zi - spec.mu[i]) / s; return -0.5 * d * d - Math.log(s) - 0.9189385 }, z)) }
+//log of the Gaussian prior density at z
+var unpack = function(spec, z) { //turn the vector z to named quantities
+  var p = spec.pos; var o = spec.o
+  var lg = spec.nt &gt; 1 ? [0].concat(map(function(j) { return z[p["lg" + j] ] }, _.range(1, spec.nt))) : [0]
+  //scores (0, g1, g2, ...) of the theories
+  var gT = (o.gT &amp;&amp; spec.nt &gt; 1) ? [0].concat(map(function(j) { return z[p["gT" + j]] }, _.range(1, spec.nt))) : map(function() { return 0 }, spec.th)
+  //age differences of the scores (zeros if the shares do not differ)
+  var L = map(function(t) { return llrOf(THEORIES[t], o.eta, o.sp) }, spec.th)
+  //evidence of each opening under each theory of the program
+  return {b0: z[p.b0], dS: z[p.dS], bG: o.gB ? z[p.bG] : 0, zgs: o.zgs, eps: o.eps, eta: o.eta, lg: lg, gT: gT, L: L}
+}
+
+//age-related effect
+var weightsAt = function(th, zg) { var g = mapIndexed(function(j, x) { return x + th.gT[j] * zg }, th.lg); var lz = logSumExp(g); return map(function(x) { return x - lz }, g) }
+//how common each theory is in an age group
+//log shares of the theories in the age group zg (-0.5 younger, +0.5 older)
+//g = lg[j] + gT[j] * zg (score of theory j in the group)
+//log share_j = g_j − logSumExp(g)
+//th.lg holds the baseline scores of the theories. The share of a theory is exp(score) over the sum of exp(scores) (softmax), so exp(g) is how many times as common as the reference theory it is
+//th.gT[j] is how much the score of theory j differs between the older and the younger group. With zg = −0.5 or +0.5, the score moves by ∓gT/2, so the difference between the two groups is exactly gT
+//if the age-dependent-shares parameter gT is off, all gT[j] are 0 and both groups get the same shares
+
+
+//the response probabilitie, computed once per draw
+var tabulate = function(th) {
+  //log P(Human) and log P(AI) for every (group, voice) cell, theory and opening
+  var e = th.eps //lapse rate
+  return map(function(c) {
+    var g = Math.floor(c / 2); var s = c % 2
+    //c identify the child condition (group, voice)
+    //c | group (g)  | voice (s) | how c is computed
+    //0 | younger (0) | AI (0)       | 0 * 2 + 0
+    //1 | younger (0) | human (1)    | 0 * 2 + 1
+    //2 | older (1)   | AI (0)       | 1 * 2 + 0
+    //3 | older (1)   | human (1)    | 1 * 2 + 1
+    var base = th.b0 + th.bG * th.zgs[g] + th.dS * (s - 0.5)
+    //log-odds of "Human" before the evidence of the opening
+    return map(function(Lr) { //for each theory of the program
+      var p = map(function(u) { return e / 2 + (1 - e) * sigmoid(base + Lr[u]) }, [0, 1, 2])
+      //P(Human) on plain, Mental, Emotion
+      //th.L holds, for each theory of the AI, three log-likelihood ratios Lr[u]
+      //come from the listener's inference about the opening (plain, Mental, Emotion) under that theory
+      //adding Lr[u] to base gives the log-odds after the evidence
+      //response rule p = ε/2 + (1−ε)·sigmoid(base + Lr[u])
+      return map(function(x) { return Math.log(x) }, p).concat(map(function(x) { return Math.log(1 - x) }, p))
+    }, th.L)
+    //For each cell and each theory, it returns six numbers
+    //[log P(Human) ×3, log P(AI) ×3], one per opening
+  }, _.range(2 * th.zgs.length))
+}
+
+//log-likelihood of all children for parameter vector z
+var totalLL = function(spec, z, units) {
+  var th = unpack(spec, z) //turn the vector z to named parameters (b0, dS, eps, scores, ...) for this program
+  var tab = tabulate(th) //P(Human), P(AI) for every cell, theory and opening
+  var lwG = map(function(zg) { return weightsAt(th, zg) }, th.zgs)
+  //log shares of the theories, one list per age group
+  //lwG[0] holds the log shares for the younger group and lwG[1] for the older group
+  return sum(map(function(u) { //for each unit (pattern of answers)
+    var T = tab[u.grp * 2 + u.src]; var lw = lwG[u.grp]; var k = u.k; var n = u.n
+    //the table row for this unit's cell (group * 2 + voice, the counting rule)
+    //var lw = lwG[u.grp] - log theory shares in its age group
+    //k = number of "Human" answers on plain, Mental, Emotion; n = number of trials on each
+    var terms = mapIndexed(function(j, A) {
+      //each theory j: log share + log probability of the three counts
+      return lw[j] + k[0] * A[0] + (n[0] - k[0]) * A[3] + k[1] * A[1] + (n[1] - k[1]) * A[4] + k[2] * A[2] + (n[2] - k[2]) * A[5]
+    }, T)
+    //For each opening, the child gave k "Human" answers and n − k "AI" answers, so the log-probability is k · log P(Human) + (n − k) · log P(AI)
+    //Adding the three openings multiplies the probabilities, assuming answers are treated as independent given the theory.
+    //T has one entry A per theory, with six numbers: 
+    //A[0, 1, 2] are log P(Human) and A[3, 4, 5] are log P(AI) for the three openings
+    return u.count * logSumExp(terms)
+    //add the theories on the probability scale; weight by the number of children with the pattern
+    //logSumExp(terms) is log(Σ_j share_j × P(answers | theory j)). The child has one theory, but which one is unknown, so the probabilities are added on the probability scale.
+    //multiplying by u.count is the log of that probability to the power count (children with the same pattern have identical likelihoods)
+    //sum() over the units adds the log-likelihoods, which is the product of the likelihoods of independent children
+  }, units))
+}
+
+//data
+//turn the raw study records into the "units" used in totalLL
+var mkUnits = function(children, nTrials) { 
+  //group children with the same (voice, group, counts) into units
+  var keyOf = function(c) { return [c.src, c.grp].concat(c.k).join("_") }
+  //writes a child's pattern as text
+  var keys = _.uniq(map(keyOf, children))
+  //keeps each distinct key once
+  return map(function(kk) {
+    var g = filter(function(c) { return keyOf(c) == kk }, children)
+    return {src: g[0].src, grp: g[0].grp, k: g[0].k, n: map(function() { return nTrials }, [0, 1, 2]), count: g.length}
+    //for each key, filter finds the children with that pattern, g
+    //the unit copies the voice, group and counts from the first of them (g[0], since all are the same)
+    //n is the number of trials per opening, here [2, 2, 2], built by map(function() { return nTrials }, [0, 1, 2]), which makes three copies of 2
+    //count: g.length is how many children have the pattern
+  }, keys)
+}
+var childrenOf = function(STUDY, cut) {
+  //each record in STUDY has the voice (src), the age, the opening of each of the six trials (ch.c, with 0 plain, 1 Mental, 2 Emotion) and the answer to each (ch.r, with 1 = "Human")
+  return map(function(ch) {
+    var k = map(function(u) { return sum(map(function(i) { return (ch.c[i] == u &amp;&amp; ch.r[i] == 1) ? 1 : 0 }, [0, 1, 2, 3, 4, 5])) }, [0, 1, 2])
+    return {src: ch.src, age: ch.age, grp: ch.age &gt;= cut ? 1 : 0, k: k}
+  }, STUDY)
+}
+
+//importance sampling
+//draws parameter values and weights them
+
+//helpers
+var gLog = function(z, m, s) { var d = (z - m) / s; return -0.5 * d * d - Math.log(s) - 0.9189385 }
+//log density of N(m, s) at z
+var wNorm = function(lw) { var m = maxOf(lw); var w = map(function(x) { return Math.exp(x - m) }, lw); var s = sum(w); return map(function(x) { return x / s }, w) }
+//turns log weights into weights that sum to 1
+
+//importance sampling draws parameter vectors from a proposal and weights each by 
+//log weight = log-likelihood + log prior − log proposal density
+//the average weight estimates the evidence of the program
+var adaptiveIS = function(spec, units, o) { //importance sampling with an adapted proposal
+  var d = spec.dim
+  var draw = function(mu, sd, n) { 
+    //draws n vectors from independent Gaussians and computes their log weights, using totalLL for the likelihood
+    var Z = repeat(n, function() { return mapIndexed(function(j, m) { return gaussian(m, sd[j]) }, mu) })
+    var ll = map(function(z) { return totalLL(spec, z, units) }, Z)
+    var lw = mapIndexed(function(i, z) { return ll[i] + logPrior(spec, z) - sum(mapIndexed(function(j, zj) { return gLog(zj, mu[j], sd[j]) }, z)) }, Z)
+    return {Z: Z, lw: lw, ll: ll}
+  }
+  var moments = function(Z, w) { //weighted mean and SD of each parameter
+    var m = map(function(j) { return sum(mapIndexed(function(i, z) { return w[i] * z[j] }, Z)) }, _.range(d))
+    var s = map(function(j) { return Math.sqrt(sum(mapIndexed(function(i, z) { var x = z[j] - m[j]; return w[i] * x * x }, Z))) }, _.range(d))
+    return {m: m, s: s}
+  }
+  var round = function(mu, sd, r) { //one round of adaptation
+    //it draws, normalizes the weights and computes the effective sample size ess = 1/Σw²
+    //effective sample size: the number of equally weighted draws the weighted draws are worth
+    //If ess is at least 5% of the draws (good), the new proposal is the weighted mean and SD of the draws, with the SD multiplied by 1.3
+      //importance sampling gives each draw the weight posterior / proposal, so a proposal that is too narrow gives a few draws in the tails of the posterior very large weights, and those draws then decide the estimate of the evidence
+      //c is the ratio of the proposal's standard deviation to the posterior's standard deviation
+      //it is safer to have a wider proposal distribution than the posterior
+      //for one parameter with a Normal(0, 1) posterior and a Normal(0, c²) proposal, the average squared weight is c / √(2 − 1/c²)
+      //value tryout: for c = 1.3, ess fraction for one parameter is 1.3 / √(2 − 0.59) = 1.3 / 1.19 ≈ 1.10, so about 91% of the draws remain useful
+      //the main program has five free parameters (b0, ds and three share scores), and the loss multiplies across them: .91⁵ ≈ .63, which means roughly 63% of the draws still count
+      //for c = 0.8, five parameters keep about 39%, too narrow
+      //for c = 2.0, five parameters keep about 13%, too wide
+    //If not, it keeps the "elite" draws, those with a log weight within delta of the best, enlarging delta until it has at least 10% of the draws. Their ordinary mean and SD form the proposal.
+    //keep SD above 0.03 (assuming the posterior SDs for the data should be above 0.03)
+    //stopping rule: 
+    //1) the importance weights in the current round are healthy (the effective sample size is at least 5% of the draws), and at least the minimum number of rounds (three, so four rounds of drawing in total) has been done
+    //2) stop after 6 rounds so that a program whose weights never settle won't run forever
+    var n = r == 0 ? o.nInit : o.n
+    var fit = draw(mu, sd, n)
+    var w = wNorm(fit.lw); var ess = 1 / sum(map(function(x) { return x * x }, w))
+    var good = ess &gt;= 0.05 * n //enough effective draws to trust the weights?
+    var mx = maxOf(fit.lw)
+    var elite = function(delta) { var idx = filter(function(i) { return fit.lw[i] &gt;= mx - delta }, _.range(n)); return idx.length &gt;= n / 10 ? idx : elite(delta + 2) }
+    //otherwise keep the best 10% of the draws
+    var ei = good ? null : elite(2)
+    var mm = good ? moments(fit.Z, w) : moments(map(function(i) { return fit.Z[i] }, ei), map(function() { return 1 / ei.length }, ei))
+    //new proposal: moments of the weighted draws, or of the elite draws
+    var sdNew = map(function(s) { return Math.max(0.03, s * (good ? 1.3 : 1.0)) }, mm.s)
+    return ((good &amp;&amp; r &gt;= o.rounds) || r &gt;= o.rounds + 6) ? {mu: mm.m, sd: sdNew} : round(mm.m, sdNew, r + 1)
+  } 
+  //returns the latest proposal (mean and SD)
+  //then comes the final round with nFinal draws
+  var pr = round(spec.mu, spec.sd, 0) //start from the prior
+  var fin = draw(pr.mu, pr.sd, o.nFinal) 
+  //the last round with the final proposal: this gives the evidence and the posterior draws
+  var w = wNorm(fin.lw)
+  var logZ = logSumExp(fin.lw) - Math.log(fin.lw.length) 
+  //log of the average importance weight = log evidence
+  var ess = 1 / sum(map(function(x) { return x * x }, w))
+  var wt = map(function(x) { return x * fin.lw.length }, w); var cv = Math.sqrt(sum(map(function(x) { return (x - 1) * (x - 1) }, wt)) / wt.length)
+  //ess and the coefficient of variation cv of the weights (the weights scaled to mean 1, then their SD) measure how uneven the weights are
+  //se = cv/√n is the Monte Carlo standard error of log evidence (logZ)
+  return {spec: spec, units: units, Z: fin.Z, lw: fin.lw, ll: fin.ll, w: w, logZ: logZ, ess: ess, se: cv / Math.sqrt(fin.lw.length), mu: pr.mu, sd: pr.sd}
+}
+var ISO = {nInit: 3000, rounds: 3, n: 2000, nFinal: 6000}
+//I start with a moderate last round of 6000 draws, which I hope is precise enough to compare programs.
+//The first round has 3000 draws because it starts from the prior, which is a poor proposal, and the later rounds have 2000 because they only have to move the proposal to the region where the data are explained well.
+//I use at least three rounds of adaptation before the last round. I expect the useful fraction of the draws to fall as the number of parameters grows, so I would give the programs with more parameters larger sample sizes.
+var sharesOf = function(spec, z) { return softmax(unpack(spec, z).lg) }
+//population shares of the theories of the program for the parameter vector z 
+//sharesOf is the softmax of the scores lg. As weightsAt is written, lg is the score at the midpoint of the age groups
+var wMean = function(fit, f) { return sum(mapIndexed(function(i, z) { return fit.w[i] * f(z) }, fit.Z)) }
+//posterior mean of f(z): weighted average over the draws
+var resample = function(fit, n) { var ix = _.range(fit.Z.length); return repeat(n, function() { return fit.Z[categorical({ps: fit.w, vs: ix})] }) }
+//draws n equally weighted posterior draws, choosing each stored draw with probability equal to its weight
+var quant = function(xs, q) { var s = _.sortBy(xs); return s[Math.min(s.length - 1, Math.floor(q * s.length))] }
+//quantile of a list
+var summ = function(xs) { return {mean: sum(xs) / xs.length, lo: quant(xs, 0.025), hi: quant(xs, 0.975)} }
+//mean and 95% credible interval
+var fmt = function(s) { return rnd(s.mean, 3) + " [" + rnd(s.lo, 3) + ", " + rnd(s.hi, 3) + "]" }
+//text of a summary
+
+//per-unit quantities (for WAIC, per-child theory probabilities) and the maximum of the likelihood
+var unitTerms = function(spec, z, units) {
+  //for every unit: log share + log likelihood under each theory of the program
+  var th = unpack(spec, z); var tab = tabulate(th); var lwG = map(function(zg) { return weightsAt(th, zg) }, th.zgs)
+  return map(function(u) {
+    var T = tab[u.grp * 2 + u.src]; var lw = lwG[u.grp]; var k = u.k; var n = u.n
+    return mapIndexed(function(j, A) { return lw[j] + k[0] * A[0] + (n[0] - k[0]) * A[3] + k[1] * A[1] + (n[1] - k[1]) * A[4] + k[2] * A[2] + (n[2] - k[2]) * A[5] }, T)
+  }, units)
+}
+var waicOf = function(fit, nDraws) {
+  //WAIC (the widely applicable information criterion) estimates how well a program would predict new children
+  //WAIC from posterior draws: -2 x (log predictive density - effective number of parameters)
+  //Log predictive density (lppd): for each unit, the log of the average of its likelihood over the posterior draws (how probable such a child's answers are under the program, taking the parameter uncertainty into account)
+  //Effective number of parameters (pw): for each unit, the variance of its log-likelihood across the posterior draws
+    //if the data pin the parameters down, all draws give nearly the same likelihood, the variance is small and the penalty is small
+    //if the parameters are poorly determined, the likelihood changes a lot from draw to draw and the penalty is large
+  var spec = fit.spec; var units = fit.units
+  var D = resample(fit, nDraws)
+  var L = map(function(z) { return map(function(t) { return logSumExp(t) }, unitTerms(spec, z, units)) }, D)
+  var per = mapIndexed(function(i, u) {
+    var col = map(function(row) { return row[i] }, L) //the draws of unit i
+    var lppd = logSumExp(col) - Math.log(col.length) 
+    //log of the posterior mean of the likelihood of the unit (its predictive density)
+    var m = sum(col) / col.length; var pw = sum(map(function(x) { return (x - m) * (x - m) }, col)) / col.length
+    //variance across draws = effective number of parameters of the unit
+    return {elpd: u.count * (lppd - pw), lppd: u.count * lppd, pw: u.count * pw}
+  }, units)
+  var elpd = sum(map(function(p) { return p.elpd }, per))
+  return {waic: -2 * elpd, lppd: sum(map(function(p) { return p.lppd }, per)), pWAIC: sum(map(function(p) { return p.pw }, per))}
+}
+var respOf = function(fit, nDraws) {
+  //posterior probability of each theory for each unit, averaged over posterior draws
+  var spec = fit.spec; var units = fit.units
+  var D = resample(fit, nDraws)
+  var P = map(function(z) { return map(function(t) { return softmax(t) }, unitTerms(spec, z, units)) }, D)
+  //draws x units x theories
+  return mapIndexed(function(i, u) { return map(function(j) { return sum(map(function(row) { return row[i][j] }, P)) / P.length }, _.range(spec.nt)) }, units)
+}
+var polish = function(spec, units, z0) {
+  //the maximum of the log-likelihood over the free parameters, by pattern search from z0
+  var d = spec.dim
+  var f = function(z) { return totalLL(spec, z, units) }
+  var shift = function(z, j, h) { return mapIndexed(function(i, x) { return i == j ? x + h : x }, z) }
+  var go = function(z, fz, h, it) {
+    if (it &gt; 250 || h &lt; 0.002) { return fz }
+    var cands = _.flatten(map(function(j) { return [shift(z, j, h), shift(z, j, -h)] }, _.range(d)))
+    //move each parameter up and down by h
+    var vals = map(f, cands); var m = maxOf(vals)
+    return m &gt; fz ? go(cands[vals.indexOf(m)], m, h, it + 1) : go(z, fz, h / 2, it + 1)
+  } //take the best move; if none improves, make the steps smaller
+  return go(z0, f(z0), 0.25, 0)
+}
+var maxLL = function(fit) {
+  //maximum log-likelihood, starting from the best importance draw
+  var b = maxOf(fit.ll); var z0 = fit.Z[fit.ll.indexOf(b)]
+  return polish(fit.spec, fit.units, z0)
+}
+
+//simulating data from a parameter vector (forward sampling)
+//from parameters to data: if the parameters were z, what data would these children give?
+//(to some extent, totalLL does something reverse, from data to parameters)
+var simData = function(spec, z, children) {
+  //new data for the same children (same voices and age groups) from the program with parameters z
+  var th = unpack(spec, z); var tab = tabulate(th); var lwG = map(function(zg) { return weightsAt(th, zg) }, th.zgs)
+  //th is the parameter set
+  //tab is the table of response probabilities
+  //lwG holds the log theory shares
+  return map(function(c) {
+    var j = categorical({ps: map(function(x) { return Math.exp(x) }, lwG[c.grp]), vs: _.range(spec.nt)})
+    //the child's theory is drawn from the population shares
+    var A = tab[c.grp * 2 + c.src][j] 
+    //P(Human) for this child's theory, voice and group
+    return {src: c.src, grp: c.grp, age: c.age, th: spec.th[j], k: map(function(u) { return binomial(Math.exp(A[u]), 2) }, [0, 1, 2])}
+  }, children) //two trials per opening
+}
+editor.put("TB", {sigmoid: sigmoid, maxOf: maxOf, logSumExp: logSumExp, softmax: softmax, rnd: rnd, THEORIES: THEORIES, CLAIMS: CLAIMS, SP0: SP0, speakerLogP: speakerLogP, llrOf: llrOf, TH: TH, DEF: DEF, makeSpec: makeSpec, logPrior: logPrior, unpack: unpack, tabulate: tabulate, totalLL: totalLL, mkUnits: mkUnits, childrenOf: childrenOf, adaptiveIS: adaptiveIS, ISO: ISO, sharesOf: sharesOf, wMean: wMean, resample: resample, quant: quant, summ: summ, fmt: fmt, simData: simData, wNorm: wNorm, weightsAt: weightsAt, unitTerms: unitTerms, waicOf: waicOf, respOf: respOf, maxLL: maxLL, polish: polish})   
+//store all in one object; later boxes fetch what they need with editor.get("TB")
+
+//trying some values to get a sense of the program
+var STUDY = editor.get("STUDY") //244 children
+var units = mkUnits(childrenOf(STUDY, 8), 2) //units of (voice, age group, counts); two trials per opening; age cut at 8 years
+var ANAMES = ["both", "agency only", "experience only", "neither"]
+display("THE HYPOTHESES, AS PROGRAMS")
+map(function(nm) { //each program: its parameters and the theories it allows
+  var sp = makeSpec(nm)
+  display(nm + ": " + sp.dim + " free parameters " + JSON.stringify(sp.names) + "; theories: " + map(function(t) { return ANAMES[t] }, TH[nm]).join(", "))
+}, ["MIX4", "MIX1D", "S_both", "S_agency", "S_experience", "S_neither"])
+display("age versions of MIX4:")
+map(function(v) {
+  var sp = makeSpec("MIX4", v[1])
+  display(v[0] + ": " + sp.dim + " free parameters " + JSON.stringify(sp.names))
+}, [["M0 (no age difference)", {}], ["MB (baseline differs)", {gB: true}], ["MT (shares differ)", {gT: true}], ["MBT (both differ)", {gB: true, gT: true}]])
+
+var scoresOf = function(shares) { return map(function(x) { return Math.log(x / shares[0]) }, shares.slice(1)) }
+//turns shares to theory scores g1, g2, g3 (theory 0 as reference)
+var LL = function(name, b0, dS, shares) { return totalLL(makeSpec(name), [b0, dS].concat(shares ? scoresOf(shares) : []), units) }
+//log-likelihood of all children, for a program and values of b0, dS and the shares (if the program mixes theories) 
+var unitLL5 = editor.get("unitLL"); var UNITS5 = editor.get("UNITS") //likelihood
+var LL5 = function(shares, b0, dS) { return sum(map(function(u) { return u.count * unitLL5(u, shares, b0, dS, 4, 0.10) }, UNITS5)) }
+
+display("CHECK: the generic likelihood gives the same numbers as the likelihood of the likelihood (largest difference over 12 settings)")
+var SETTINGS = _.flatten(map(function(bd) { return map(function(sh) { return [bd[0], bd[1], sh] }, [[.25, .25, .25, .25], [.1, .2, .3, .4], [.4, .3, .2, .1], [.7, .1, .1, .1]]) }, [[.25, .25], [-.25, .25], [.25, -.25]]), true)
+display(rnd(maxOf(map(function(st) { return Math.abs(LL("MIX4", st[0], st[1], st[2]) - LL5(st[2], st[0], st[1])) }, SETTINGS)), 6))
+
+display("TRYING VALUES: log-likelihood of all 244 children (higher = the answers are less surprising under these values)")
+display("b0, dS | MIX4 equal shares | MIX4 shares (.4,.3,.2,.1) | MIX1D (.5,.5) | S_both | S_agency | S_experience | S_neither")
+map(function(bd) {
+  var f = function(x) { return rnd(x, 1) }
+  display(bd[0] + ", " + bd[1] + " | " + f(LL("MIX4", bd[0], bd[1], [.25, .25, .25, .25])) + " | " + f(LL("MIX4", bd[0], bd[1], [.4, .3, .2, .1])) + " | " + f(LL("MIX1D", bd[0], bd[1], [.5, .5])) + " | " + f(LL("S_both", bd[0], bd[1])) + " | " + f(LL("S_agency", bd[0], bd[1])) + " | " + f(LL("S_experience", bd[0], bd[1])) + " | " + f(LL("S_neither", bd[0], bd[1])))
+}, [[0, 0], [.25, .25], [-.25, .25], [.25, -.25], [-1, 0], [1, 0], [0, 1], [0, -1]])</code></pre>
+<div class="ref"><div class="ed " data-eid="r_toolbox" contenteditable="true">The inference machinery:<div>To compare hypotheses, the marginal likelihood (evidence) of each program is needed. That is, how probable the data are, on average over the parameter values the program allows, weighted by the prior. For the current project, this average is approximated by importance sampling (adaptiveIS). The sampler draws parameter vectors w from a proposal, weights each draw by likelihood × prior / proposal, and averages the weights; this average approximates the evidence. The proposal starts as the prior and moves, round after round, towards where the posterior is. The last round uses a fixed proposal and gives both the evidence and the weighted draws, which approximate the posterior; b0, ds, and the shares are estimated from these draws.</div></div></div>
+<div class="ed mynotes" data-eid="n_toolbox" contenteditable="true">some intuitions from tryout: 1) b0 matters; the mixture account is better when b0 is negative, 2) the voice effect seems small, 3) shares that are unequal usually gave a better account than equal shares</div>
+</section>
+<div class="part"><h2 class="ed " data-eid="p2-h" contenteditable="true">Deciding the prior widths</h2></div>
+<div class="ed prose" data-eid="p2-t" contenteditable="true"><p>What has to be decided before the estimation is the prior of each parameter: which values are plausible before any child's data are used. This part shows more details about the decision process for the prior width of b0 (children's baseline tendency to choose "Human"), ds (voice effect), the theory scores that define the shares, and the age terms in the model.&nbsp;</p></div>
+<section class="stepunit" data-unit="pr_scale">
+<div class="step"><h3 class="ed " data-eid="pr_scale-h" contenteditable="true">b0 and ds</h3></div>
+<div class="ed prose" data-eid="pr_scale-t" contenteditable="true"><p><br></p></div>
+<span class="cid" data-cid="c_pr_scale" style="display:none"></span><pre class="highlight"><code>var TB = editor.get("TB")
+var sigmoid = TB.sigmoid; var rnd = TB.rnd
+
+var EPS = 0.10
+var pHuman = function(x) { return EPS / 2 + (1 - EPS) * sigmoid(x) }
+var B0S = [-3, -2, -1, -0.5, 0, 0.5, 1, 2, 3] //candidate values (log-odds)
+display("b0 | P(Human) with an average voice")
+map(function(b) { display(b + " | " + rnd(pHuman(b), 3)) }, B0S)
+
+var DS = [0, 0.25, 0.5, 1, 1.5, 2, 3] //candidate values (log-odds)
+display("dS | P(Human), AI voice | P(Human), human voice | difference in percentage points (at b0 = 0)")
+map(function(d) {
+  var a = pHuman(-d / 2); var h = pHuman(d / 2)
+  //AI voice is coded 0 (shift -dS/2), human voice 1 (shift +dS/2)
+  display(d + " | " + rnd(a, 3) + " | " + rnd(h, 3) + " | " + rnd(100 * (h - a), 1))
+}, DS)
+viz.line(B0S, map(pHuman, B0S))
+//probability of "Human" as a function of b0
+viz.line(DS, map(function(d) { return 100 * (pHuman(d / 2) - pHuman(-d / 2)) }, DS))
+//difference between the voices as a function of dS</code></pre>
+<div class="ed mynotes" data-eid="n_pr_scale" contenteditable="true">Values beyond ±2.5 for b0 are almost the same as ±2 in probability; a voice effect above about 2.5 log-odds would mean that a child changes the answer by more than 50 points only because of the voice, which is a very large effect for a change of voice alone</div>
+</section>
+<section class="stepunit" data-unit="pr_range">
+<div class="step"><h3 class="ed " data-eid="pr_range-h" contenteditable="true">trying priors of different widths for b0 and ds</h3></div>
+<div class="ed prose" data-eid="pr_range-t" contenteditable="true"><p><br></p></div>
+<span class="cid" data-cid="c_pr_range" style="display:none"></span><pre class="highlight"><code>//candidate widths for the priors of b0 and dS (both centred at 0)
+var TB = editor.get("TB")
+var sigmoid = TB.sigmoid; var rnd = TB.rnd; var quant = TB.quant
+
+var EPS = 0.10
+var pHuman = function(x) { return EPS / 2 + (1 - EPS) * sigmoid(x) }
+var mean = function(xs) { return sum(xs) / xs.length }
+var frac = function(xs, f) { return mean(map(function(x) { return f(x) ? 1 : 0 }, xs)) }
+//share of the draws for which f is true
+var SDS = [0.5, 1, 2, 4]
+display("SD | P(|b0| &lt; 2) | P(rate of Human in .2-.8) | P(rate &lt; .1 or &gt; .9) | P(|dS| &lt; 2) | median voice effect (points, at b0 = 0) | P(voice effect &gt; 30 points)")
+var draws = map(function(s) {
+  var D = repeat(4000, function() {
+    //forward sampling: draw b0 and dS from the prior and see what they imply
+    var b = gaussian(0, s); var d = gaussian(0, s)
+    return {b: b, d: d, p: pHuman(b), v: 100 * Math.abs(pHuman(d / 2) - pHuman(-d / 2))}
+  })
+  display(s + " | " + rnd(frac(D, function(x) { return Math.abs(x.b) &lt; 2 }), 3) + " | " + rnd(frac(D, function(x) { return x.p &gt; 0.2 &amp;&amp; x.p &lt; 0.8 }), 3) + " | " + rnd(frac(D, function(x) { return x.p &lt; 0.1 || x.p &gt; 0.9 }), 3) + " | " + rnd(frac(D, function(x) { return Math.abs(x.d) &lt; 2 }), 3) + " | " + rnd(quant(map(function(x) { return x.v }, D), 0.5), 1) + " | " + rnd(frac(D, function(x) { return x.v &gt; 30 }), 3))
+  return D
+}, SDS)
+viz.hist(map(function(x) { return x.p }, draws[1]), {numBins: 20})
+viz.hist(map(function(x) { return x.p }, draws[3]), {numBins: 20})
+var LAB = map(function(s) { return "SD = " + s }, SDS)
+viz.bar(LAB, map(function(D) { return rnd(frac(D, function(x) { return x.p &lt; 0.1 || x.p &gt; 0.9 }), 3) }, draws))
+//how often the implied overall rate is extreme
+viz.bar(LAB, map(function(D) { return rnd(frac(D, function(x) { return x.v &gt; 30 }), 3) }, draws))
+//how often the voice effect is larger than 30 points</code></pre>
+<div class="ref"><div class="ed " data-eid="r_pr_range" contenteditable="true"><b>Decision: b0 ~ Normal(0, 1) and dS ~ Normal(0, 1)</b></div></div>
+<div class="ed mynotes" data-eid="n_pr_range" contenteditable="true">With SD = 1, about 95% of the mass lies inside the ranges, about 89% of the draws imply an overall rate between .2 and .8, and only 0.5% an extreme one; there is still room for strong leanings. SD = 0.5 would force the baseline close to 50% and the voice effect close to 0 before any data are seen, which is a stronger claim than I want to make. SD = 2 and SD = 4 put a large share of the mass on rates near the floor or the ceiling (below .1 or above .9: 16% and 47% of the draws) and on voice effects above 30 points (about half and three quarters of the draws); a baseline that extreme would be able to explain a lot of the answers by itself and would leave the theories little to do.&nbsp;<div><br><div>b0 ~ Normal(0, 1) and dS ~ Normal(0, 1): allow leanings up to the 16-84% band (treats leanings toward “Human” and toward “AI” alike) and voice effects up to about 40 points, with the middle values the most likely</div></div></div>
+</section>
+<section class="stepunit" data-unit="sh_scale">
+<div class="step"><h3 class="ed " data-eid="sh_scale-h" contenteditable="true">theory scores and shares</h3></div>
+<div class="ed prose" data-eid="sh_scale-t" contenteditable="true"><p>The shares are the softmax of the scores (0, g<sub>1</sub>, g<sub>2</sub>, g<sub>3</sub>): exp(g) is how many times as common a theory is as the reference theory “both”.&nbsp;</p></div>
+<span class="cid" data-cid="c_sh_scale" style="display:none"></span><pre class="highlight"><code>//g_j = ln(share of theory j / share of 'both').
+var TB = editor.get("TB")
+var softmax = TB.softmax; var rnd = TB.rnd
+
+var NAMES = ["both", "agency only", "experience only", "neither"]
+display("score g | how many times as common as 'both' (exp(g))")
+map(function(g) { display(g + " | " + rnd(Math.exp(g), 3)) }, [-3, -2, -1, 0, 1, 2, 3])
+
+var EX = [["all scores 0", [0, 0, 0, 0]], ["agency only is 7 times rarer than both (g1 = -2)", [0, -2, 0, 0]], ["the three other theories are twice as common as both (g = .7)", [0, 0.7, 0.7, 0.7]], ["the three other theories are 7 times rarer (g = -2)", [0, -2, -2, -2]], ["g = (0, -1, 1, 0.5)", [0, -1, 1, 0.5]]]
+display("example scores -&gt; shares (both, agency only, experience only, neither)")
+map(function(e) { display(e[0] + ": " + map(function(x) { return rnd(x, 3) }, softmax(e[1])).join(", ")) }, EX)
+
+var XS = map(function(i) { return i / 4 }, _.range(-12, 13))
+//common score x of the other three theories, from -3 to 3
+viz.line(XS, map(function(x) { return rnd(softmax([0, x, x, x])[0], 3) }, XS))
+viz.bar(NAMES, map(function(p) { return rnd(p, 3) }, softmax([0, -1, 1, 0.5])))</code></pre>
+<div class="ed mynotes" data-eid="n_sh_scale" contenteditable="true">A score of ±1 is a factor of 2.7, ±2 a factor of 7, ±3 a factor of 20. A theory 20 times rarer than another is almost absent (about 5% of the children when the other is the most common); a factor larger than that would be an extreme claim about children. The difference of two scores has a standard deviation of about 1.4 times the width of the prior, so a width of 1 to 2 allows factors of 7 to 20 between theories. For this project I think a factor of 3 to 7 is plausible.</div>
+</section>
+<section class="stepunit" data-unit="priors">
+<div class="step"><h3 class="ed " data-eid="priors-h" contenteditable="true">trying priors of different widths for theory scores</h3></div>
+<div class="ed prose" data-eid="priors-t" contenteditable="true"><p><br></p></div>
+<span class="cid" data-cid="c_priors" style="display:none"></span><pre class="highlight"><code>//candidate widths s for the prior of the theory scores g1, g2, g3 ~ Normal(0, s^2) (g0 = 0)
+var TB = editor.get("TB")
+var softmax = TB.softmax; var rnd = TB.rnd; var quant = TB.quant; var maxOf = TB.maxOf
+
+var mean = function(xs) { return sum(xs) / xs.length }
+var minOf = function(xs) { return reduce(function(a, b) { return a &lt; b ? a : b }, Infinity, xs) }
+var frac = function(xs, f) { return mean(map(function(x) { return f(x) ? 1 : 0 }, xs)) }   
+//share of the draws for which f is true
+var shareDraws = function(s, n) {   
+  //n draws of the four shares when the scores g1, g2, g3 are N(0, s^2) and g0 = 0
+  return repeat(n, function() { return softmax([0, gaussian(0, s), gaussian(0, s), gaussian(0, s)]) })
+}
+var SS = [0.5, 1, 1.5, 2, 3]   //candidate widths
+display("s | median share of 'both' | median largest share | P(largest share &gt; .5) | P(largest share &gt; .9) | P(some theory &lt; 5%) | P(some theory &lt; 2%)")
+var D = map(function(s) {
+  var P = shareDraws(s, 4000)
+  var big = map(function(p) { return maxOf(p) }, P); var small = map(function(p) { return minOf(p) }, P)
+  display(s + " | " + rnd(quant(map(function(p) { return p[0] }, P), 0.5), 3) + " | " + rnd(quant(big, 0.5), 3) + " | " + rnd(frac(big, function(x) { return x &gt; 0.5 }), 3) + " | " + rnd(frac(big, function(x) { return x &gt; 0.9 }), 3) + " | " + rnd(frac(small, function(x) { return x &lt; 0.05 }), 3) + " | " + rnd(frac(small, function(x) { return x &lt; 0.02 }), 3))
+  return {big: big, small: small}
+}, SS)
+var LAB = map(function(s) { return "s = " + s }, SS)
+viz.hist(D[0].big, {numBins: 20}) //largest share with s = 0.5
+viz.hist(D[2].big, {numBins: 20}) //s = 1.5
+viz.hist(D[4].big, {numBins: 20}) //s = 3
+viz.bar(LAB, map(function(d) { return rnd(frac(d.big, function(x) { return x &gt; 0.9 }), 3) }, D))
+//how often one theory takes over more than 90% of the children
+viz.bar(LAB, map(function(d) { return rnd(frac(d.small, function(x) { return x &lt; 0.02 }), 3) }, D))
+//how often some theory is almost absent (below 2%)</code></pre>
+<div class="ed mynotes" data-eid="n_priors" contenteditable="true">Decision: Normal(0, 1.5^2) (shares not forced equal, a theory can be rare or a majority, nearly-everyone-alike gets about 4%).<div><br></div><div>With s = 1.5 the largest share is above one half in about 60% of the draws and some share is below 5% in about half of them, but one theory has more than 90% in only about 4%. s = 0.5 forces the shares close to equal (the largest share is above .5 in about 5% of the draws), which is a stronger claim than I want to make; s = 1 still makes a rare theory unusual (below 5% in about 20%). s = 2 and s = 3 put 13% and 29% of the draws on populations that are almost all one theory, and make a nearly absent theory common (46% and 74% of the draws have a share below 2%).</div></div>
+</section>
+<section class="stepunit" data-unit="age_scale">
+<div class="step"><h3 class="ed " data-eid="age_scale-h" contenteditable="true">age terms</h3></div>
+<div class="ed prose" data-eid="age_scale-t" contenteditable="true"><p><br></p></div>
+<span class="cid" data-cid="c_age_scale" style="display:none"></span><pre class="highlight"><code>//bG shifts the baseline between the older and the younger group
+//gT shifts the theory scores
+var TB = editor.get("TB")
+var sigmoid = TB.sigmoid; var softmax = TB.softmax; var rnd = TB.rnd
+
+var EPS = 0.10
+var pHuman = function(x) { return EPS / 2 + (1 - EPS) * sigmoid(x) }
+var BG = [0, 0.25, 0.5, 1, 1.5, 2, 3]
+var diffB = function(b) { return 100 * (pHuman(b / 2) - pHuman(-b / 2)) }
+//the groups sit at -.5 and +.5 on the age axis: older minus younger = bG (at b0 = 0)
+display("bG | difference in P(Human) between the older and the younger group, in points (at b0 = 0, average voice)")
+map(function(b) { display(b + " | " + rnd(diffB(b), 1)) }, BG)
+
+var shareBoth = function(x, zg) { return softmax([0, x * zg, x * zg, x * zg])[0] }
+var XS = [0, 0.5, 1, 1.5, 2, 3]
+display("gT (the same for the three other theories; scores 0 on average) | share of 'both' in the younger group | in the older group | difference in points")
+map(function(x) { display(x + " | " + rnd(shareBoth(x, -0.5), 3) + " | " + rnd(shareBoth(x, 0.5), 3) + " | " + rnd(100 * (shareBoth(x, 0.5) - shareBoth(x, -0.5)), 1)) }, XS)
+viz.line(BG, map(diffB, BG))
+var XL = map(function(i) { return i / 4 }, _.range(0, 13))
+viz.line(XL, map(function(x) { return rnd(100 * (shareBoth(x, 0.5) - shareBoth(x, -0.5)), 1) }, XL))</code></pre>
+<div class="ed mynotes" data-eid="n_age_scale" contenteditable="true">For bG, the difference in the probability of “Human” between the groups, in percentage points (at b0 = 0): bG = 0.5 is about 11 points, 1 about 22, 2 about 42.&nbsp;<div><br></div><div>For gT, the shares of “both” in the two groups when the other three theories all have the same age difference of scores x (all scores are 0 on average): x = 1 changes the share of “both” by about 19 points, x = 2 by about 37, x = 3 by about 53.</div></div>
+</section>
+<section class="stepunit" data-unit="pr_age">
+<div class="step"><h3 class="ed " data-eid="pr_age-h" contenteditable="true">trying widths for the priors of the age terms</h3></div>
+<div class="ed prose" data-eid="pr_age-t" contenteditable="true"><p><br></p></div>
+<span class="cid" data-cid="c_pr_age" style="display:none"></span><pre class="highlight"><code>//candidate widths s for the priors of the age terms
+var TB = editor.get("TB")
+var sigmoid = TB.sigmoid; var softmax = TB.softmax; var rnd = TB.rnd; var quant = TB.quant; var maxOf = TB.maxOf
+
+var EPS = 0.10
+var pHuman = function(x) { return EPS / 2 + (1 - EPS) * sigmoid(x) }
+var mean = function(xs) { return sum(xs) / xs.length }
+var frac = function(xs, f) { return mean(map(function(x) { return f(x) ? 1 : 0 }, xs)) }
+var argmax = function(xs) { return xs.indexOf(maxOf(xs)) }
+var SDS = [0.25, 0.5, 1, 2] //candidate widths of the age terms
+var one = function(s) {
+  //one draw of the priors
+  //baseline b0 ~ N(0, 1), bG ~ N(0, s^2), scores g ~ N(0, 1.5^2)
+  //gT ~ N(0, s^2)
+  var b0 = gaussian(0, 1); var bG = gaussian(0, s)
+  var g = [0, gaussian(0, 1.5), gaussian(0, 1.5), gaussian(0, 1.5)]
+  var d = [0, gaussian(0, s), gaussian(0, s), gaussian(0, s)]
+  var young = softmax(mapIndexed(function(j, x) { return x - d[j] / 2 }, g))
+  var old = softmax(mapIndexed(function(j, x) { return x + d[j] / 2 }, g))
+  var change = mapIndexed(function(j, p) { return 100 * Math.abs(old[j] - p) }, young)
+  return {base: 100 * (pHuman(b0 + bG / 2) - pHuman(b0 - bG / 2)), shift: maxOf(change), main: argmax(young) != argmax(old) ? 1 : 0}
+}
+display("s | baseline: median |difference| (points) | P(|difference| &gt; 20) | P(|difference| &gt; 40) | shares: median largest change of a share (points) | P(largest change &gt; 30) | P(largest change &gt; 50) | P(the most common theory differs between the groups)")
+var D = map(function(s) {
+  var X = repeat(4000, function() { return one(s) })
+  var a = map(function(x) { return Math.abs(x.base) }, X); var c = map(function(x) { return x.shift }, X)
+  display(s + " | " + rnd(quant(a, 0.5), 1) + " | " + rnd(frac(a, function(v) { return v &gt; 20 }), 3) + " | " + rnd(frac(a, function(v) { return v &gt; 40 }), 3) + " | " + rnd(quant(c, 0.5), 1) + " | " + rnd(frac(c, function(v) { return v &gt; 30 }), 3) + " | " + rnd(frac(c, function(v) { return v &gt; 50 }), 3) + " | " + rnd(mean(map(function(x) { return x.main }, X)), 3))
+  return {X: X, c: c, a: a}
+}, SDS)
+var LAB = map(function(s) { return "s = " + s }, SDS)
+viz.hist(map(function(x) { return x.base }, D[2].X), {numBins: 25})
+//baseline difference between the groups with s = 1 (points)
+viz.hist(D[1].c, {numBins: 20}) //largest change of a share between the groups, s = 0.5
+viz.hist(D[2].c, {numBins: 20}) //s = 1
+viz.hist(D[3].c, {numBins: 20}) //s = 2
+viz.bar(LAB, map(function(d) { return rnd(frac(d.c, function(v) { return v &gt; 50 }), 3) }, D))
+//how often some share changes by more than 50 points
+viz.bar(LAB, map(function(d) { return rnd(mean(map(function(x) { return x.main }, d.X)), 3) }, D))
+//how often the most common theory differs between the groups</code></pre>
+<div class="ed mynotes" data-eid="n_pr_age" contenteditable="true">Decision: Normal(0, 1) for both (up to the size of the voice effect; large differences possible but unlikely)<div><br></div><div>I want the age programs to be able to find a difference between the groups if there is one of a size that matters (about 20 points in the baseline, about 30 points in a share). With s = 1 the median baseline difference is about 12 points, a difference above 20 points has a prior probability of about 27% and above 40 points of about 3%; the median largest change of a share is about 19 points, above 30 points in about 24% of the draws and above 50 points in about 3.5%. s = 0.5 would make a 20-point difference in the baseline (4%) or a 30-point change in a share (2%) very unlikely, which is too close to saying that there is no age difference. s = 2 makes a 40-point baseline difference (25%) and a 50-point change of a share (32%) common and a different most common theory in the two groups the usual case (59%): the age programs would explain a lot by themselves and would be penalized harshly in the evidence. I allow the older and the younger children to differ, by amounts up to the size of the voice effect, with large differences possible but unlikely.&nbsp;</div></div>
+</section>
+<section class="stepunit" data-unit="pr_prior">
+<div class="step"><h3 class="ed " data-eid="pr_prior-h" contenteditable="true">trying priors with forward sampling</h3></div>
+<div class="ed prose" data-eid="pr_prior-t" contenteditable="true"><p>b<sub>0</sub>, d<sub>S:&nbsp;</sub>~ Normal(0, 1)</p><p>theory scores: Normal(0, 1.5<sup>2</sup>)</p><p>age terms: Normal(0, 1)&nbsp;</p></div>
+<span class="cid" data-cid="c_pr_prior" style="display:none"></span><pre class="highlight"><code>//what would the children's answers look like if the parameters were drawn from the priors?
+var TB = editor.get("TB")
+var makeSpec = TB.makeSpec; var simData = TB.simData; var childrenOf = TB.childrenOf; var rnd = TB.rnd; var quant = TB.quant
+
+var kids = childrenOf(editor.get("STUDY"), 8)
+var spec = makeSpec("MIX4")
+var mean = function(xs) { return sum(xs) / xs.length }
+var one = function() {
+  var z = mapIndexed(function(j, m) { return gaussian(m, spec.sd[j]) }, spec.mu)
+  var d = simData(spec, z, kids)
+  var p = function(u) { return mean(map(function(c) { return c.k[u] / 2 }, d)) }
+  return {plain: p(0), mental: p(1), emotion: p(2), effect: 100 * ((p(1) + p(2)) / 2 - p(0))}
+}
+var S = repeat(400, one)
+var pObs = function(u) { return mean(map(function(c) { return c.k[u] / 2 }, kids)) }
+var obsEffect = 100 * ((pObs(1) + pObs(2)) / 2 - pObs(0))
+var show = function(lab, f, obs) { var xs = map(f, S); display(lab + ": median " + rnd(quant(xs, 0.5), 3) + ", 90% range [" + rnd(quant(xs, 0.05), 3) + ", " + rnd(quant(xs, 0.95), 3) + "]; observed " + rnd(obs, 3)) }
+show("proportion Human, plain", function(s) { return s.plain }, pObs(0))
+show("proportion Human, Mental", function(s) { return s.mental }, pObs(1))
+show("proportion Human, Emotion", function(s) { return s.emotion }, pObs(2))
+show("phrase effect (points)", function(s) { return s.effect }, obsEffect)
+viz.hist(map(function(s) { return s.plain }, S), {numBins: 20})
+//prior predictive of the plain proportion
+viz.hist(map(function(s) { return s.effect }, S), {numBins: 20})
+//prior predictive of the phrase effect</code></pre>
+<div class="ed mynotes" data-eid="n_pr_prior" contenteditable="true">Plain: the observed value (0.432) is in the middle of the range<div>Mental and Emotion: the observed values (0.643 and 0.525) are inside the ranges, but below the medians (0.727 and 0.734). The prior expects the phrases to raise "Human" answers more than the children did (make sense when considering the possibility that not all children would interpret the phrases as cues for agency/experience, and there could be other factors like answer content influencing their judgment).</div><div>Phrase effect (average of the Mental and Emotion proportions minus the plain proportion, in percentage points): the median is about 25 points, the observed is 15, and the 90% range is about 10 to 45. The observed effect is inside the range, in its lower part.</div></div>
+</section>
+<div class="part"><h2 class="ed " data-eid="p3-h" contenteditable="true">Analyses: what is children's theory of AI?</h2></div>
+<div class="ed prose" data-eid="p3-t" contenteditable="true"><p><br></p></div>
+<section class="stepunit" data-unit="main">
+<div class="step"><h3 class="ed " data-eid="main-h" contenteditable="true">Fit the main program</h3></div>
+<div class="ed prose" data-eid="main-t" contenteditable="true"><p>Bayes' rule: posterior ∝ likelihood × prior</p></div>
+<span class="cid" data-cid="c_main" style="display:none"></span><pre class="highlight"><code>//main program (MIX4, eta = 4, eps = .10)
+var TB = editor.get("TB")
+var makeSpec = TB.makeSpec; var adaptiveIS = TB.adaptiveIS; var mkUnits = TB.mkUnits; var childrenOf = TB.childrenOf
+var sharesOf = TB.sharesOf; var resample = TB.resample; var summ = TB.summ; var fmt = TB.fmt; var rnd = TB.rnd
+
+var units = mkUnits(childrenOf(editor.get("STUDY"), 8), 2)
+var spec = makeSpec("MIX4")
+//main program: parameters b0, dS, lg1, lg2, lg3 (eta = 4, eps = .10 fixed)
+var fit = adaptiveIS(spec, units, TB.ISO)
+//importance sampling: draws, weights and the evidence
+display("log evidence " + rnd(fit.logZ, 2) + " (Monte Carlo SE " + rnd(fit.se, 3) + "), effective sample size " + rnd(fit.ess, 0))
+
+var draws = resample(fit, 3000)
+//3000 equally weighted posterior draws (draws sampled with probability = weight)
+var NAMES = ["AI has both", "AI has agency only", "AI has experience only", "AI has neither"]
+map(function(j) { //for each theory
+  display(NAMES[j] + ": " + fmt(summ(map(function(z) { return sharesOf(spec, z)[j] }, draws))))
+}, [0, 1, 2, 3])
+
+display("baseline b0 (log-odds): " + fmt(summ(map(function(z) { return z[0] }, draws))))
+//share: posterior mean [95% interval]
+display("voice effect dS (log-odds, human voice minus AI voice): " + fmt(summ(map(function(z) { return z[1] }, draws))))
+display("P(dS &gt; 0) = " + rnd(sum(map(function(z) { return z[1] &gt; 0 ? 1 : 0 }, draws)) / draws.length, 3))
+//probability that the voice effect is positive
+
+editor.put("MAINFIT", {fit: fit})
+viz.hist(map(function(z) { return sharesOf(spec, z)[0] }, draws), {numBins: 25})
+//posterior of the share of "AI has both"
+viz.hist(map(function(z) { return sharesOf(spec, z)[1] }, draws), {numBins: 25})
+//posterior of the share of "AI has agency only"
+viz.hist(map(function(z) { return sharesOf(spec, z)[2] }, draws), {numBins: 25})
+//posterior of the share of "AI has experience only"
+viz.hist(map(function(z) { return sharesOf(spec, z)[3] }, draws), {numBins: 25})
+//posterior of the share of "AI has neither"</code></pre>
+<div class="ref"><div class="ed " data-eid="r_main" contenteditable="true">save results in "results/posterior_main.csv"</div></div>
+<div class="ed mynotes" data-eid="n_main" contenteditable="true"><div>importance sampling: the proposal starts at the prior and is moved and narrowed over several rounds toward the region where the weighted draws fall. The average of the final weights is the evidence (marginal likelihood), the weighted draws are the posterior. I check the quality with the effective sample size (ESS: how many equally weighted draws the weighted draws are worth) and the Monte Carlo standard error of the log evidence.</div></div>
+</section>
+<section class="stepunit" data-unit="post">
+<div class="step"><h3 class="ed " data-eid="post-h" contenteditable="true">Reading the posterior: which statements about the shares are supported?</h3></div>
+<div class="ed prose" data-eid="post-t" contenteditable="true"><p>Intervals describe where a share probably lies. From the same posterior draws I can compute the posterior probability of any statement about the shares, by counting the share of draws in which the statement is true. A posterior can answer a comparison question by counting how often it holds among posterior draws.</p></div>
+<span class="cid" data-cid="c_post" style="display:none"></span><pre class="highlight"><code>//posterior probabilities of statements about the shares
+var TB = editor.get("TB")
+var sharesOf = TB.sharesOf; var resample = TB.resample; var rnd = TB.rnd; var maxOf = TB.maxOf
+var fit = editor.get("MAINFIT").fit
+var spec = fit.spec
+var S = map(function(z) { return sharesOf(spec, z) }, resample(fit, 4000))
+//resample draws 4000 parameter vectors from the weighted posterior draws
+//sharesOf turns each one into the four shares (softmax of the scores)
+//S is a list of 4000 posterior draws of the shares
+var prob = function(f) { return rnd(sum(map(function(s) { return f(s) ? 1 : 0 }, S)) / S.length, 3) }
+//prob(f) counts the draws where the statement f is true and divides by the number of draws
+//because the draws come from the posterior, this proportion is the posterior probability of the statement
+display("both is the most common theory:            " + prob(function(s) { return s[0] == maxOf(s) }))
+display("both is held by more than half:             " + prob(function(s) { return s[0] &gt; 0.5 }))
+display("experience only more common than neither:  " + prob(function(s) { return s[2] &gt; s[3] }))
+display("agency only is below 10%:                   " + prob(function(s) { return s[1] &lt; 0.10 }))
+display("agency only + neither above one third:      " + prob(function(s) { return s[1] + s[3] &gt; 1 / 3 }))
+display("experience only + neither above one third:   " + prob(function(s) { return s[2] + s[3] &gt; 1 / 3 }))
+display("neither is above 10%:                    " + prob(function(s) { return s[3] &gt; 0.10 }))</code></pre>
+<div class="ed mynotes" data-eid="n_post" contenteditable="true">"both" is the most common theory (held by more than half of the children); "agency only" is rare; the two theories in which the AI lacks agency (experience only, neither) together are held by more than one third</div>
+</section>
+
+<section class="stepunit" data-unit="programs">
+<div class="step"><h3 class="ed " data-eid="programs-h" contenteditable="true">Comparing six programs</h3></div>
+<div class="ed prose" data-eid="programs-t" contenteditable="true"><p><b>Cognitive claim tested:</b>&nbsp;Whether children come in kinds is a statement about structure, and structure is tested by comparing the main program with programs that say something simpler or different. All programs use the same speaker, listener and response model, the same η and ε, the same priors for b0 and dS. They differ in which theories present and how the shares are built. Each program has its own b0 and dS, which are are estimated within the certain program.</p></div>
+<span class="cid" data-cid="c_programs" style="display:none"></span><pre class="highlight"><code>//list the six programs and their parameters
+var TB = editor.get("TB")
+var makeSpec = TB.makeSpec; var TH = TB.TH
+var NAMES = ["both", "agency only", "experience only", "neither"]
+map(function(nm) {
+  var spec = makeSpec(nm)
+  display(nm + ": " + spec.dim + " parameters " + JSON.stringify(spec.names) + "; theories: " + map(function(t) { return NAMES[t] }, TH[nm]).join(", "))
+}, ["MIX4", "MIX1D", "S_both", "S_agency", "S_experience", "S_neither"])</code></pre>
+<div class="ed mynotes" data-eid="n_programs" contenteditable="true">Programs compared: MIX4 (main, 5 parameters), MIX1D (both/neither, 3 parameters) and the four shared-theory programs (2 parameters).&nbsp;</div>
+</section>
+<section class="stepunit" data-unit="progs">
+<div class="step"><h3 class="ed " data-eid="progs-h" contenteditable="true">Comparing the programs by their evidence</h3></div>
+<div class="ed prose" data-eid="progs-t" contenteditable="true"><p>The evidence of a program is the probability that the program, with parameters drawn from its prior, assigns to the data: P(data | program) = ∫ P(data | θ) P(θ | program) dθ. A program earns high evidence by fitting the data well and by not spreading its prior over many patterns that did not occur.&nbsp;</p><p>Occam penalty - A flexible program spreads its prior over many possibilities, and the evidence falls if the data do not need them</p></div>
+<span class="cid" data-cid="c_progs" style="display:none"></span><pre class="highlight"><code>//log evidence of the six programs
+var TB = editor.get("TB")
+var makeSpec = TB.makeSpec; var adaptiveIS = TB.adaptiveIS; var mkUnits = TB.mkUnits; var childrenOf = TB.childrenOf; var rnd = TB.rnd
+var units = mkUnits(childrenOf(editor.get("STUDY"), 8), 2)
+
+var NAMES = ["MIX4", "MIX1D", "S_experience", "S_neither", "S_both", "S_agency"]
+var fits = map(function(nm) { return adaptiveIS(makeSpec(nm), units, TB.ISO) }, NAMES)
+//one importance-sampling fit per program (same sample sizes as the estimation box)
+var main = fits[0].logZ
+display("program | log evidence (SE) | ln BF = main minus this program")
+mapIndexed(function(i, f) {
+  display(NAMES[i] + " | " + rnd(f.logZ, 2) + " (" + rnd(f.se, 3) + ") | " + rnd(main - f.logZ, 2))
+}, fits)
+editor.put("FITS6", {names: NAMES, fits: fits})
+viz.bar(NAMES, map(function(f) { return rnd(main - f.logZ, 1) }, fits))
+//ln BF of the main program against each program (0 for itself)</code></pre>
+<div class="ref"><div class="ed " data-eid="r_progs" contenteditable="true">&nbsp;The Bayes factor between two programs is the ratio of their evidences; I report it on the log scale, ln BF = log evidence of the main program minus that of the rival.&nbsp;</div></div>
+<div class="ed mynotes" data-eid="n_progs" contenteditable="true">A large ln BF in favor of MIX4 over the four one-theory programs means that no single theory describes all children; a ln BF of about 10 over MIX1D (the data are about e^10 ≈ 22,000 times more probable under MIX4) means that agency and experience are better modeled as separate dimensions.</div>
+</section>
+<section class="stepunit" data-unit="occam">
+<div class="step"><h3 class="ed " data-eid="occam-h" contenteditable="true">Comparing the programs: the Occam penalty and WAIC</h3></div>
+<div class="ed prose" data-eid="occam-t" contenteditable="true"><p>Question: Is the extra structure worth it?&nbsp;</p><p>two things to consider: model fit and simplicity&nbsp;</p><p>Occam penalty (a way of reading the evidence): The maximum log-likelihood is the fit of the best parameter vector; the difference log evidence − maximum log-likelihood is the Occam penalty (which is always negative): how much evidence the program gives up for spreading its prior over all the values it could have taken. A program with a small penalty and a poor fit is simple but likely to be wrong; a program with a large penalty and a good fit is flexible and likely to be right.</p><p>WAIC (Watanabe-Akaike information criterion; a predictive criterion): WAIC estimates how well the model would predict new data from the same source, with a correction for the effective number of parameters.</p><p>WAIC = −2 (lppd − pWAIC), where lppd is the log of the posterior-mean likelihood of each child, summed, and pWAIC is the variance of the log likelihood across posterior draws, a measure of the effective number of parameters. Lower WAIC is better. A difference of about 2 SE of the difference (about 6-10 here) is meaningful.&nbsp;</p></div>
+<span class="cid" data-cid="c_occam" style="display:none"></span><pre class="highlight"><code>//maximum log-likelihood, occam penalty and WAIC for the six programs
+var TB = editor.get("TB")
+var waicOf = TB.waicOf; var maxLL = TB.maxLL; var rnd = TB.rnd
+var F = editor.get("FITS6")
+var rows = mapIndexed(function(i, fit) {
+  var mx = maxLL(fit)
+  //maximum log-likelihood over b0, dS and the share parameters (eta, eps fixed)
+  var w = waicOf(fit, 300)
+  //WAIC from 300 posterior draws: {waic, lppd, pWAIC}
+  return {name: F.names[i], mx: mx, occam: fit.logZ - mx, logZ: fit.logZ, waic: w.waic, pw: w.pWAIC}
+}, F.fits)
+var w0 = rows[0].waic //WAIC of the main program, for the differences
+display("program | max log-lik | Occam penalty | log evidence | WAIC | WAIC minus main | p_WAIC")
+map(function(r) {
+  display(r.name + " | " + rnd(r.mx, 2) + " | " + rnd(r.occam, 2) + " | " + rnd(r.logZ, 2) + " | " + rnd(r.waic, 1) + " | " + rnd(r.waic - w0, 1) + " | " + rnd(r.pw, 2))
+}, rows)
+viz.bar(map(function(r) { return r.name }, rows), map(function(r) { return rnd(r.waic - w0, 1) }, rows))
+//WAIC of each program minus the main program (larger = worse)
+viz.bar(map(function(r) { return r.name }, rows), map(function(r) { return rnd(r.occam, 1) }, rows))
+//occam penalty of each program (more negative = more flexible)</code></pre>
+<div class="ref"><div class="ed " data-eid="r_occam" contenteditable="true">"results/predictive_table.csv"</div></div>
+<div class="ed mynotes" data-eid="n_occam" contenteditable="true">MIX4 pays the biggest penalty and still wins. The main program pays the largest Occam penalty (−11.6, against −6.8 for the one-dimension mixture), but it fits much better: its maximum log-likelihood is −966.6, against −981.4. The extra fit (14.8) is larger than the extra penalty (4.8). The shared-theory programs have small penalties (−4 to −8) and poor fits.<div><br></div><div>The WAIC ranking agrees with the evidence ranking.</div></div>
+</section>
+<section class="stepunit" data-unit="child">
+<div class="step"><h3 class="ed " data-eid="child-h" contenteditable="true">Posterior probability of each theory for each child</h3></div>
+<div class="ed prose" data-eid="child-t" contenteditable="true"><p>Question: given a child's six answers, which theory of the AI does the child probably hold?</p><p>The shares are population statements. The same model also gives, for each child, the posterior probability of each theory given that child's own six answers, voice and age group (Bayes' rule with the shares as prior): P(theory | answers) ∝ share × P(answers | theory), averaged over the posterior of the parameters.</p><p>For each child it computes the posterior probability of each of the four theories, averaged over the posterior draws of the main fit. The probability of a theory is its share in the population times how probable the child's answers are under it.</p><p>With six answers a child can only be placed with uncertainty. The question I ask is how often the model is confident (probability above 0.5, 0.7, 0.8, 0.9), and what answer patterns point to which theory. The results describe patterns of answers in the model.</p></div>
+<span class="cid" data-cid="c_child" style="display:none"></span><pre class="highlight"><code>//per-child theory probabilities from the main fit
+var TB = editor.get("TB")
+var respOf = TB.respOf; var rnd = TB.rnd; var maxOf = TB.maxOf
+var fit = editor.get("MAINFIT").fit
+var R = respOf(fit, 150)   
+//for every unit (pattern of voice, group, counts): probability of each of the four theories
+var U = fit.units   //the units; each unit stands for u.count children
+var N = sum(map(function(u) { return u.count }, U))   //244 children
+var mx = map(function(r) { return maxOf(r) }, R)   //the largest probability of each unit
+map(function(t) {
+  display("children whose most probable theory has probability &gt;= " + t + ": " + sum(mapIndexed(function(i, u) { return mx[i] &gt;= t ? u.count : 0 }, U)) + " of " + N)
+}, [0.5, 0.7, 0.8, 0.9])
+var NAMES = ["both", "agency only", "experience only", "neither"]
+map(function(j) {   //how many children have each theory as their most probable one
+  display("most probable theory = " + NAMES[j] + ": " + sum(mapIndexed(function(i, u) { return R[i][j] == mx[i] ? u.count : 0 }, U)) + " children")
+}, [0, 1, 2, 3])
+viz.bar(NAMES, map(function(j) { return sum(mapIndexed(function(i, u) { return R[i][j] == mx[i] ? u.count : 0 }, U)) }, [0, 1, 2, 3]))   
+//number of children for whom each theory is the most probable
+viz.hist(_.flatten(mapIndexed(function(i, u) { return map(function() { return mx[i] }, _.range(u.count)) }, U)), {numBins: 10})   
+//histogram over the 244 children of the probability of their most probable theory
+var avg = function(f, j) {   
+  //mean probability of theory j over the children selected by f
+  var idx = filter(function(i) { return f(U[i].k) }, _.range(U.length))
+  var n = sum(map(function(i) { return U[i].count }, idx))
+  return rnd(sum(map(function(i) { return U[i].count * R[i][j] }, idx)) / n, 2)
+}
+map(function(k) {   
+  //example patterns (counts of 'Human' for plain, Mental, Emotion)
+  var f = function(kk) { return kk[0] == k[0] &amp;&amp; kk[1] == k[1] &amp;&amp; kk[2] == k[2] }
+  display("pattern (" + k.join(",") + ") | P(both, agency only, experience only, neither) = " + map(function(j) { return avg(f, j) }, [0, 1, 2, 3]).join(", "))
+}, [[0, 0, 0], [2, 2, 2], [0, 2, 0], [0, 0, 2], [0, 2, 2], [1, 1, 1]])</code></pre>
+<div class="ref"><div class="ed " data-eid="r_child" contenteditable="true"><div>A mixture model can be turned around: once the shares are known, the posterior probability that a particular child holds each theory follows from Bayes' rule. These “responsibilities” are partial pooling: a child's own six answers are weighed against what is known about the population.</div></div></div>
+<div class="ed mynotes" data-eid="n_child" contenteditable="true">For 236 of 244 children, the most probable theory has probability of at least 0.5. It is at least 0.7 for 145, at least 0.8 for 96, and at least 0.9 for only 41. Most children therefore have a leading theory, but the leading theory is firmly identified for a minority. (why? limited trials each child and noisy data...)<div><br></div><div>Which theory leads. Both: 124 children. Experience only: 69. Neither: 51. Agency only: 0. The counts (51%, 28%, 21%) are close to the estimated shares (about 0.52, 0.24, 0.20), and the 0 for agency only fits its small share (about 0.04): even a child whose answers fit agency only fits "both" better once the shares are taken into account.</div><div><br></div><div>The histogram shows, for each child, how sure the model is about the child's most likely theory.</div><div>-&nbsp; x axis: for one child, the probability of the theory that is most probable for that child (a value near 1 means that we are almost sure which theory the child holds)</div><div>- most children fall in the middle or upper range</div></div>
+</section>
+
+
+<div class="part"><h2 class="ed " data-eid="p4-h" contenteditable="true">Analyses: age-related difference</h2></div>
+<div class="ed prose" data-eid="p4-t" contenteditable="true"><p>RQ2: younger (&lt; 8, n = 112) and older (≥ 8, n = 132) children.&nbsp;</p><p>Compare four age programs M0, MB, MT, MBT.</p></div>
+<section class="stepunit" data-unit="agedata">
+<div class="step"><h3 class="ed " data-eid="agedata-h" contenteditable="true">Children's answer patterns by age group</h3></div>
+<div class="ed prose" data-eid="agedata-t" contenteditable="true"></div>
+<span class="cid" data-cid="c_agedata" style="display:none"></span><pre class="highlight"><code>//descriptive statistics by age group
+var TB = editor.get("TB")
+var childrenOf = TB.childrenOf; var rnd = TB.rnd
+var kids = childrenOf(editor.get("STUDY"), 8)
+var mean = function(xs) { return sum(xs) / xs.length }
+
+map(function(g) {
+  var ch = filter(function(c) { return c.grp == g }, kids)
+  var p = map(function(u) { return 100 * mean(map(function(c) { return c.k[u] / 2 }, ch)) }, [0, 1, 2])
+  var ai = filter(function(c) { return c.src == 0 }, ch).length
+  display((g == 0 ? "younger (&lt; 8)" : "older (&gt;= 8)") + ": n = " + ch.length + ", mean age " + rnd(mean(map(function(c) { return c.age }, ch)), 2) + ", AI voice " + ai + ", human voice " + (ch.length - ai))
+  display("   % Human: plain " + rnd(p[0], 1) + ", Mental " + rnd(p[1], 1) + ", Emotion " + rnd(p[2], 1) + " | phrase effect " + rnd((p[1] + p[2]) / 2 - p[0], 1) + " points")
+}, [0, 1])</code></pre>
+<div class="ref"><div class="ed " data-eid="r_agedata" contenteditable="true">Developmental difference can show up in two different ways in a judgment task: older children may answer differently in general or they may hold different theories. A claim about developmental difference in the theory of AI needs the second.</div></div>
+<div class="ed mynotes" data-eid="n_agedata" contenteditable="true">Younger children say “Human” to plain answers more often (52% against 36%), and about equally often to the Mental phrase (63% and 65%). The phrase effect is therefore much larger in the older group (about 22 points against 7).</div>
+</section>
+<section class="stepunit" data-unit="agepro">
+<div class="step"><h3 class="ed " data-eid="agepro-h" contenteditable="true">Which part of the model changes with age?</h3></div>
+<div class="ed prose" data-eid="agepro-t" contenteditable="true"><p>Four programs:&nbsp;</p><p>M0 (no difference): one baseline, one set of shares (this is the main program MIX4).</p><p>MB (the baseline differs): the baseline log-odds are b0 − bG/2 in the younger and b0 + bG/2 in the older group; bG is the older-minus-younger difference. The shares are the same. One more parameter.</p><p>MT (the shares differ): the scores of the theories are shifted by −gj/2 and +gj/2 (j = 1, 2, 3); the baseline is the same. Three more parameters.</p><p>MBT (both differ): four more parameters.</p></div>
+<span class="cid" data-cid="c_agepro" style="display:none"></span><pre class="highlight"><code>//four age programs
+var TB = editor.get("TB")
+var makeSpec = TB.makeSpec; var adaptiveIS = TB.adaptiveIS; var mkUnits = TB.mkUnits; var childrenOf = TB.childrenOf; var waicOf = TB.waicOf; var rnd = TB.rnd
+var units = mkUnits(childrenOf(editor.get("STUDY"), 8), 2)
+var PR = [["M0 (no difference)", {}], ["MB (baseline differs)", {gB: true}], ["MT (shares differ)", {gT: true}], ["MBT (both differ)", {gB: true, gT: true}]]
+var IS = {nInit: 4000, rounds: 5, n: 3000, nFinal: 8000}
+//more draws: MBT has 9 parameters
+var fits = map(function(p) { return adaptiveIS(makeSpec("MIX4", p[1]), units, IS) }, PR)
+var w = map(function(f) { return waicOf(f, 300).waic }, fits)
+display("program | parameters | log evidence | ln BF vs M0 | WAIC | WAIC minus M0 | ESS")
+mapIndexed(function(i, f) {
+  display(PR[i][0] + " | " + f.spec.dim + " | " + rnd(f.logZ, 2) + " | " + rnd(f.logZ - fits[0].logZ, 2) + " | " + rnd(w[i], 1) + " | " + rnd(w[i] - w[0], 1) + " | " + rnd(f.ess, 0))
+}, fits)
+editor.put("AGEFITS", {names: map(function(p) { return p[0] }, PR), fits: fits})</code></pre>
+<div class="ref"><div class="ed " data-eid="r_agepro" contenteditable="true">"results/age_programs.csv"</div></div>
+<div class="ed mynotes" data-eid="n_agepro" contenteditable="true">Letting the baseline differ helps (ln BF about +2.5, WAIC about 6 lower); letting the shares differ does not (ln BF about −0.1 to −0.3, WAIC about the same as M0), and letting both differ is no better than the baseline alone (+2.2). I read this as moderate evidence (less than the “strong” level of 3) that older children answer “Human” less readily, and no evidence that the shares of the theories differ.</div>
+</section>
+
+<section class="stepunit" data-unit="agesep">
+<div class="step"><h3 class="ed " data-eid="agesep-h" contenteditable="true">Fit each age group separately</h3></div>
+<div class="ed prose" data-eid="agesep-t" contenteditable="true"><p>The age programs assume that the groups share the baseline or the shares by construction. A different way to ask whether the groups differ is to fit the main program separately to the younger and to the older children (no information is shared) and to look at the shares and at the baseline of each fit. Separate fits also show whether the evidence for the structure of the mixture holds in each group.</p></div>
+<span class="cid" data-cid="c_agesep" style="display:none"></span><pre class="highlight"><code>//separate fits in the younger and the older children
+var TB = editor.get("TB")
+var makeSpec = TB.makeSpec; var adaptiveIS = TB.adaptiveIS; var mkUnits = TB.mkUnits; var childrenOf = TB.childrenOf; var resample = TB.resample; var sharesOf = TB.sharesOf; var summ = TB.summ; var fmt = TB.fmt; var rnd = TB.rnd; var maxOf = TB.maxOf
+var kids = childrenOf(editor.get("STUDY"), 8)
+var PROGS = ["MIX4", "MIX1D", "S_both", "S_experience", "S_neither"]
+
+map(function(g) {
+  var units = mkUnits(filter(function(c) { return c.grp == g }, kids), 2)
+  var fits = map(function(nm) { return adaptiveIS(makeSpec(nm), units, TB.ISO) }, PROGS)
+  var main = fits[0]
+  var bestShared = maxOf(map(function(f) { return f.logZ }, fits.slice(2)))
+  var D = resample(main, 3000)
+  display((g == 0 ? "YOUNGER" : "OLDER") + " (n = " + sum(map(function(u) { return u.count }, units)) + "): log evidence of the main program " + rnd(main.logZ, 2))
+  display("   shares (both, agency only, experience only, neither): " + map(function(j) { return fmt(summ(map(function(z) { return sharesOf(main.spec, z)[j] }, D))) }, [0, 1, 2, 3]).join("; "))
+  display("   baseline b0: " + fmt(summ(map(function(z) { return z[0] }, D))))
+  display("   ln BF main minus: one dimension " + rnd(main.logZ - fits[1].logZ, 2) + ", best shared theory " + rnd(main.logZ - bestShared, 2))
+}, [0, 1])</code></pre>
+<div class="ref"><div class="ed " data-eid="r_agesep" contenteditable="true">"results/age_separate_fits.csv"</div></div>
+<div class="ed mynotes" data-eid="n_agesep" contenteditable="true">The younger group has a high baseline and a share of “both” near 0.59 with a wide interval (0.44-0.74); the older group has a lower baseline (-0.46) and a larger share of “experience only” (0.33). In the older group the main program is well ahead of every rival (ln BF 11.8 against the one-dimension mixture; 27.1 against the best shared theory). In the younger group, with fewer informative patterns, the evidence for structure is weaker: the one-dimension mixture is slightly ahead (ln BF -2.3) and the best shared theory behind by 5.2. The structure is clear in the older children and not distinguishable from a simpler one-dimension description in the younger children.</div>
+</section>
+<div class="part"><h2 class="ed " data-eid="p5-h" contenteditable="true">Supplementary analyses</h2></div>
+<div class="ed prose" data-eid="p5-t" contenteditable="true"><p><br></p></div>
+<section class="stepunit" data-unit="sweep">
+<div class="step"><h3 class="ed " data-eid="sweep-h" contenteditable="true">Would different values of η and ε change the results?</h3></div>
+<div class="ed prose" data-eid="sweep-t" contenteditable="true"><p>The fixed values are η = 4 and ε = 0.10. Here I examine how sensitive the results are to η and ε along two lines through the grid of (η, ε) values: η from 1 to 12 with ε = 0.10, and ε from 0.02 to 0.30 with η = 4. At every point I refit the main program and the rivals that matter and report: the shares of “both”, “experience only” and “neither” (with the 95% interval of “both”); the log evidence; and the log Bayes factors of the main program against (i) the best shared-theory program (the best of S_both, S_experience, S_neither at the same η, ε) and (ii) the one-dimension mixture.&nbsp;</p></div>
+<span class="cid" data-cid="c_sweep" style="display:none"></span><pre class="highlight"><code>var TB = editor.get("TB")
+var makeSpec = TB.makeSpec; var adaptiveIS = TB.adaptiveIS; var mkUnits = TB.mkUnits; var childrenOf = TB.childrenOf
+var sharesOf = TB.sharesOf; var resample = TB.resample; var summ = TB.summ; var rnd = TB.rnd; var maxOf = TB.maxOf
+var units = mkUnits(childrenOf(editor.get("STUDY"), 8), 2)
+var ISQ = {nInit: 2000, rounds: 3, n: 1500, nFinal: 3000}   
+//smaller sample sizes (a little noisier, SE about 0.02-0.05)
+var ETAS = [1, 2, 3, 4, 6, 12]   //values of eta on the first line (eps = .10)
+var EPSS = [0.02, 0.05, 0.20, 0.30]   // values of eps on the second line (eta = 4; the point eps = .10 is on the first line)
+
+var points = map(function(h) { return {eta: h, eps: 0.10} }, ETAS).concat(map(function(e) { return {eta: 4, eps: e} }, EPSS))   
+//all points of the two lines
+display("eta | eps | both [95%] | experience only | neither | log evidence | lnBF vs best shared | vs one dimension")
+var rows = map(function(pt) {
+  var fit = function(nm) { return adaptiveIS(makeSpec(nm, {eta: pt.eta, eps: pt.eps}), units, ISQ) }   
+  //fit a program at this point
+  var main = fit("MIX4")
+  var shared = maxOf(map(function(nm) { return fit(nm).logZ }, ["S_both", "S_experience", "S_neither"]))   
+  //evidence of the best shared theory
+  var oneD = fit("MIX1D").logZ
+  var D = resample(main, 1500)
+  var sh = function(j) { return summ(map(function(z) { return sharesOf(main.spec, z)[j] }, D)) }
+  var b = sh(0)
+  display(pt.eta + " | " + pt.eps + " | " + rnd(b.mean, 3) + " [" + rnd(b.lo, 2) + ", " + rnd(b.hi, 2) + "] | " + rnd(sh(2).mean, 3) + " | " + rnd(sh(3).mean, 3) + " | " + rnd(main.logZ, 2) + " | " + rnd(main.logZ - shared, 1) + " | " + rnd(main.logZ - oneD, 1))
+  return {bf: main.logZ - shared, both: b.mean, eta: pt.eta, eps: pt.eps}
+}, points)
+var minOf = function(xs) { return reduce(function(a, b) { return a &lt; b ? a : b }, Infinity, xs) }   
+//smallest element of a list
+display("smallest ln BF against the best shared theory over all points: " + rnd(minOf(map(function(r) { return r.bf }, rows)), 1))
+var line = map(function(r) { return r.both }, filter(function(r) { return r.eta &gt;= 4 &amp;&amp; r.eps == 0.10 }, rows))   
+//share of both on the eta line from 4 up
+display("share of both for eta &gt;= 4 (eps = 0.10): " + rnd(minOf(line), 3) + " to " + rnd(maxOf(line), 3))
+viz.line(ETAS, map(function(r) { return r.both }, rows.slice(0, 6)))   
+//share of "both" along the eta line (eps = 0.10)
+viz.line(ETAS, map(function(r) { return r.bf }, rows.slice(0, 6)))   
+//ln BF of the main program against the best shared theory along the eta line</code></pre>
+<div class="ref"><div class="ed " data-eid="r_sweep" contenteditable="true">&nbsp;η is how much a speaker avoids a claim it cannot honestly make; ε is the rate of random answers</div></div>
+<div class="ed mynotes" data-eid="n_sweep" contenteditable="true">1) The shares of “both” change little from η = 4 upward (0.52 to 0.55); they fall at small η (0.17 at η = 1), where the phrase is nearly uninformative and any extra Mental or Emotion answers must be explained by a small number of children holding a different theory; 2) the structure comparisons are stable: against the best shared theory the log Bayes factor is at least 4.5 anywhere on the lines (4.5 at η = 1, 30-37 for η ≥ 2) and at least 34.5 along ε; against the one-dimension mixture it exceeds 3 from η = 3 on. The conclusion that children have different theories of AI holds; the shares move only for very small η.</div>
+</section>
+
+<section class="stepunit" data-unit="cv">
+<div class="step"><h3 class="ed " data-eid="cv-h" contenteditable="true">Cross-validation over children</h3></div>
+<div class="ed prose" data-eid="cv-t" contenteditable="true"><p>The evidence and WAIC evaluates a program by how well it explains the children that were used to fit it. Cross-validation asks how well a program predicts the answers of children that it has not seen. A program that fits the fitted children well because it is flexible, but predicts new children badly, would fail here.</p></div>
+<span class="cid" data-cid="c_cv" style="display:none"></span><pre class="highlight"><code>//k-fold cross-validation over children
+var TB = editor.get("TB")
+var makeSpec = TB.makeSpec; var adaptiveIS = TB.adaptiveIS; var mkUnits = TB.mkUnits; var childrenOf = TB.childrenOf
+var resample = TB.resample; var unitTerms = TB.unitTerms; var logSumExp = TB.logSumExp; var rnd = TB.rnd
+
+var K = 5   //number of folds
+var NDRAW = 200   //posterior draws used to predict a held-out child
+var SMALL = {nInit: 2000, rounds: 3, n: 1500, nFinal: 3000}   
+//sample sizes of the importance sampler 
+var NAMES = ["MIX4", "MIX1D", "S_experience", "S_neither", "S_both", "S_agency"]   
+//main program first
+var kids = mapIndexed(function(i, c) { return _.extend({}, c, {fold: i % K}) }, childrenOf(editor.get("STUDY"), 8))   
+//each child gets a fold: child i goes to fold i mod K
+
+var predict = function(name, f) {   
+  //fit on all folds but f; log predictive density of every pattern of the held-out fold f
+  var trainUnits = mkUnits(filter(function(c) { return c.fold != f }, kids), 2)
+  var testUnits = mkUnits(filter(function(c) { return c.fold == f }, kids), 2)
+  var fit = adaptiveIS(makeSpec(name), trainUnits, SMALL)   
+  //the program is fitted to the training children only
+  var D = resample(fit, NDRAW)   
+  //posterior draws from the training fit
+  var L = map(function(z) { return map(function(t) { return logSumExp(t) }, unitTerms(fit.spec, z, testUnits)) }, D)   
+  //draws x test units: log-likelihood of each test pattern (theories added on the probability scale)
+  return mapIndexed(function(i, u) {
+    var col = map(function(row) { return row[i] }, L)
+    return {count: u.count, lpd: logSumExp(col) - Math.log(col.length)}   
+    //log of the average likelihood over the posterior draws = log predictive density of a child with this pattern
+  }, testUnits)
+}
+var rows = map(function(nm) { return _.flatten(map(function(f) { return predict(nm, f) }, _.range(K))) }, NAMES)   
+//per program: all held-out patterns of all folds (same order for every program)
+var N = sum(map(function(r) { return r.count }, rows[0]))   
+//number of children
+var total = function(r) { return sum(map(function(x) { return x.count * x.lpd }, r)) }
+var diffs = function(a, b) { return mapIndexed(function(i, x) { return {count: x.count, d: x.lpd - b[i].lpd} }, a) }   
+//per pattern: main minus rival
+var se = function(dd) {   
+  //standard error of the summed difference across children
+  var m = sum(map(function(x) { return x.count * x.d }, dd)) / N
+  return Math.sqrt(N * sum(map(function(x) { return x.count * (x.d - m) * (x.d - m) }, dd)) / N)
+}
+display("K = " + K + " folds, " + N + " children. program | held-out log predictive density (sum) | main minus program | SE of the difference")
+map(function(i) {
+  var dd = diffs(rows[0], rows[i])
+  display(NAMES[i] + " | " + rnd(total(rows[i]), 1) + " | " + rnd(total(rows[0]) - total(rows[i]), 1) + " | " + rnd(se(dd), 1))
+}, _.range(NAMES.length))
+viz.bar(NAMES, map(function(r) { return rnd(total(r) - total(rows[0]), 1) }, rows))   
+//held-out score of each program relative to the main program (negative = worse)</code></pre>
+<div class="ref"><div class="ed " data-eid="r_cv" contenteditable="true">Evidence and WAIC are in-sample or approximate criteria; cross-validation is a more direct check on overfitting, and it uses a different logic, so agreement between them is informative.</div></div>
+<div class="ed mynotes" data-eid="n_cv" contenteditable="true">The ordering of programs is the same as for the evidence and WAIC, and the sizes are close.</div>
+</section>
+
+
+
+<section class="stepunit" data-unit="mcmc">
+<div class="step"><h3 class="ed " data-eid="mcmc-h" contenteditable="true">Try a different sampler: Metropolis-Hastings</h3></div>
+<div class="ed prose" data-eid="mcmc-t" contenteditable="true"><p>Posterior inference by sampling is only reliable when the sampler is. Here I run random-walk Metropolis-Hastings for the main program: from a starting point, repeatedly propose a move to a nearby parameter vector (each parameter is changed by a normal step), accept the move with probability min(1, posterior ratio), otherwise stay. I then check whether the posteriors from the two samplers agree.</p></div>
+<span class="cid" data-cid="c_mcmc" style="display:none"></span><pre class="highlight"><code>//random-walk Metropolis-Hastings for the main program
+var TB = editor.get("TB")
+var makeSpec = TB.makeSpec; var adaptiveIS = TB.adaptiveIS; var mkUnits = TB.mkUnits; var childrenOf = TB.childrenOf; var resample = TB.resample
+var totalLL = TB.totalLL; var logPrior = TB.logPrior; var sharesOf = TB.sharesOf; var summ = TB.summ; var rnd = TB.rnd
+var units = mkUnits(childrenOf(editor.get("STUDY"), 8), 2)
+var spec = makeSpec("MIX4")
+var fit = adaptiveIS(spec, units, TB.ISO)   
+//importance sampling: the reference and the source of starting points and step sizes
+var D = resample(fit, 2000)
+var d = spec.dim
+var mean = function(xs) { return sum(xs) / xs.length }
+var sdOf = function(xs) { var m = mean(xs); return Math.sqrt(sum(map(function(x) { return (x - m) * (x - m) }, xs)) / xs.length) }
+var scale = map(function(j) { return 2.38 / Math.sqrt(d) * sdOf(map(function(z) { return z[j] }, D)) }, _.range(d))   
+//step size of each parameter
+//scale = 2.38/√d × (posterior SD of each parameter). 
+//a rule of thumb for random-walk Metropolis that tends to give an acceptance rate of about 20 to 30%
+
+var NCHAIN = 4; var BURN = 1500; var NKEEP = 500; var THIN = 5   
+//four chains; 1500 discarded steps; 500 kept draws per chain, every 5th step
+var logPost = function(z) { return totalLL(spec, z, units) + logPrior(spec, z) }   
+//log posterior up to a constant
+var step = function(s) {   
+  //one Metropolis step from the state s = {z, lp, acc}
+  var prop = mapIndexed(function(j, x) { return gaussian(x, scale[j]) }, s.z)   
+  //propose a nearby vector
+  var lp = logPost(prop)
+  return Math.log(uniform(0, 1)) &lt; lp - s.lp ? {z: prop, lp: lp, acc: s.acc + 1} : s   
+  //accept with probability min(1, ratio)
+}
+var chain = function(s, i, kept) {   
+  //run the chain by recursion; keep every THIN-th state after the burn-in
+  if (i == BURN + NKEEP * THIN) { return {draws: kept, acc: s.acc / i} }
+  var nx = step(s)
+  return chain(nx, i + 1, (i &gt;= BURN &amp;&amp; (i - BURN) % THIN == THIN - 1) ? kept.concat([nx.z]) : kept)
+}
+var t0 = Date.now()
+var chains = map(function(c) { var z0 = D[c * 400]; return chain({z: z0, lp: logPost(z0), acc: 0}, 0, []) }, _.range(NCHAIN))
+display("time " + rnd((Date.now() - t0) / 1000, 1) + " s; acceptance rates " + map(function(c) { return rnd(c.acc, 2) }, chains).join(", "))
+
+var rhat = function(seqs) {   
+  //split R-hat: every chain is cut in two halves
+  var parts = _.flatten(map(function(x) { var h = x.length / 2; return [x.slice(0, h), x.slice(h)] }, seqs), true)
+  var n = parts[0].length; var m = parts.length
+  var mu = map(mean, parts); var W = mean(map(function(x) { var q = mean(x); return sum(map(function(y) { return (y - q) * (y - q) }, x)) / (n - 1) }, parts))
+  var B = n * sum(map(function(q) { return (q - mean(mu)) * (q - mean(mu)) }, mu)) / (m - 1)
+  return Math.sqrt(((n - 1) / n * W + B / n) / W)
+}
+var ess = function(seqs) {   
+  //effective sample size from the autocorrelations (truncated at the first negative one)
+  var n = seqs[0].length; var N = n * seqs.length
+  var rho = function(x, k) { var q = mean(x); var v = sum(map(function(y) { return (y - q) * (y - q) }, x)); return sum(map(function(i) { return (x[i] - q) * (x[i + k] - q) }, _.range(n - k))) / v }
+  var rk = function(k) { return mean(map(function(x) { return rho(x, k) }, seqs)) }
+  var go = function(k, acc) { if (k &gt; 40) { return acc }; var r = rk(k); return r &lt; 0 ? acc : go(k + 1, acc + r) }
+  return N / (1 + 2 * go(1, 0))
+}
+var QS = [["share both", function(z) { return sharesOf(spec, z)[0] }], ["share agency only", function(z) { return sharesOf(spec, z)[1] }],
+          ["share experience only", function(z) { return sharesOf(spec, z)[2] }], ["share neither", function(z) { return sharesOf(spec, z)[3] }],
+          ["b0", function(z) { return z[0] }], ["dS", function(z) { return z[1] }]]
+display("quantity | MH mean [95%] | IS mean [95%] | split R-hat | ESS")
+map(function(q) {
+  var f = q[1]
+  var seqs = map(function(c) { return map(f, c.draws) }, chains)   // the quantity along each chain
+  var a = summ(_.flatten(seqs, true)); var b = summ(map(f, resample(fit, 3000)))
+  display(q[0] + " | " + rnd(a.mean, 3) + " [" + rnd(a.lo, 3) + ", " + rnd(a.hi, 3) + "] | " + rnd(b.mean, 3) + " [" + rnd(b.lo, 3) + ", " + rnd(b.hi, 3) + "] | " + rnd(rhat(seqs), 3) + " | " + rnd(ess(seqs), 0))
+}, QS)
+display("log evidence (importance sampling): " + rnd(fit.logZ, 2) + ", Monte Carlo SE " + rnd(fit.se, 3))
+viz.hist(map(function(z) { return sharesOf(spec, z)[0] }, _.flatten(map(function(c) { return c.draws }, chains), true)), {numBins: 25})   
+//share of "both": Metropolis-Hastings draws
+viz.hist(map(function(z) { return sharesOf(spec, z)[0] }, resample(fit, 3000)), {numBins: 25})   
+//share of "both": importance-sampling draws</code></pre>
+<div class="ref"><div class="ed " data-eid="r_mcmc" contenteditable="true">"results/sampler_comparison.csv", "sampler_validation.csv"</div></div>
+<div class="ed mynotes" data-eid="n_mcmc" contenteditable="true">The posterior means and 95% intervals of the four shares, b0 and dS were nearly the same under the two samplers. The two samplers can be considered as describing the same posterior.</div>
+</section>
+
+
+  <div style="display:none"><a id="runBtn"><button></button></a><a id="exportBtn"><button></button></a><input type="file" id="files" name="files[]"></div>
+  <p><br><br></p>
+  <script src="assets/3f26378d93bf-webppl-v0.9.13.js"></script>
+  <script src="assets/540bfb3e151b-webppl-viz.js"></script>
+</div>
+
+
+</body></html>

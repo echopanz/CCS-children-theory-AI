@@ -1,0 +1,11 @@
+program,free parameters,parameter names,theories
+MIX4,5,"b0, dS, lg1, lg2, lg3","both, agency only, experience only, neither"
+MIX1D,3,"b0, dS, lg1","both, neither"
+S_both,2,"b0, dS",both
+S_agency,2,"b0, dS",agency only
+S_experience,2,"b0, dS",experience only
+S_neither,2,"b0, dS",neither
+M0 (no age difference),5,"b0, dS, lg1, lg2, lg3",all four theories
+MB (baseline differs),6,"b0, dS, bG, lg1, lg2, lg3",all four theories
+MT (shares differ),8,"b0, dS, lg1, lg2, lg3, gT1, gT2, gT3",all four theories
+MBT (both differ),9,"b0, dS, bG, lg1, lg2, lg3, gT1, gT2, gT3",all four theories

@@ -1,0 +1,9 @@
+quantity,role,value or prior
+eta,cost of a false claim,"fixed, 4"
+b(u),base cost of an opening,"fixed, (0, -1, -1)"
+eps,lapse (random answers),"fixed, 0.10"
+h,capacities of a human,"fixed, (1, 1)"
+b0,baseline log-odds of Human,"Normal(0, 1)"
+dS,effect of the voice (log-odds),"Normal(0, 1)"
+"g1, g2, g3",scores of the theories,"Normal(0, 1.5^2)"
+"bG, gT_j","age terms (MB, MT, MBT)","Normal(0, 1)"

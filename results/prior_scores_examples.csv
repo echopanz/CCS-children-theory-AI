@@ -1,0 +1,6 @@
+example scores,both,agency only,experience only,neither
+all scores 0,0.25,0.25,0.25,0.25
+agency only is 7 times rarer than both (g1 = -2),0.319,0.043,0.319,0.319
+the three other theories are twice as common as both (g = .7),0.142,0.286,0.286,0.286
+the three other theories are 7 times rarer (g = -2),0.711,0.096,0.096,0.096
+"g = (0, -1, 1, 0.5)",0.174,0.064,0.474,0.287
